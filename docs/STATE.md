@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 2, task 2.2 complete
+- **Current slice / task:** Slice 2, task 2.3 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -21,14 +21,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 1.9 Healthy-versus-corrupted sklearn demo
 - 2.1 SQLAlchemy persistence models and reversible Alembic schema migration
 - 2.2 Transaction-neutral repositories with PostgreSQL integration tests
+- 2.3 ObjectStorage protocol and path-safe LocalStorage adapter
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 2.3 ObjectStorage interface and LocalStorage
-2. 2.4 Dataset and version endpoints
-3. 2.5 Contract endpoints
+1. 2.4 Dataset and version endpoints
+2. 2.5 Contract endpoints
+3. 2.6 Quality-run and quality-gate endpoints
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

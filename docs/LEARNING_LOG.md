@@ -89,3 +89,9 @@
 - **Why this design:** Repositories flush but do not commit, so a service can make related writes atomic in one transaction.
 - **Key idea:** Version allocation is `max(existing version) + 1`, protected by a unique `(identity, version)` constraint.
 - **Verify:** Run `pytest backend/tests/integration/test_repositories.py -q` against `datagate_test`.
+
+## Slice 2.3: Local object storage
+- **What it does:** Defines a byte-oriented storage protocol and a local filesystem adapter for development.
+- **Why this design:** Services depend on logical object keys, leaving the adapter replaceable by S3 later.
+- **Key idea:** Resolve every key beneath the configured root before access; reject absolute paths and traversal segments.
+- **Verify:** Run `pytest backend/tests/unit/test_local_storage.py -q`.
