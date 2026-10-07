@@ -242,6 +242,7 @@ class ProcessedEventRecord(Base):
     outbox_event_id: Mapped[UUID] = mapped_column(
         ForeignKey("outbox_events.id", ondelete="RESTRICT"), nullable=False, unique=True
     )
+    incident_ids: Mapped[list[str] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

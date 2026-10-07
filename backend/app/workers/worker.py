@@ -5,6 +5,7 @@ import logging
 import os
 import time
 
+from app.adapters.notifier import notifier_from_environment
 from app.core.database import get_session_factory
 from app.workers.handlers import handle_quality_run_failed
 from app.workers.processor import process_one
@@ -19,9 +20,10 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
     factory = get_session_factory()
+    notifier = notifier_from_environment()
 
     def handler(message):
-        handle_quality_run_failed(message, factory)
+        handle_quality_run_failed(message, factory, notifier)
 
     poll_seconds = float(os.getenv("WORKER_POLL_SECONDS", "1"))
     lease_seconds = float(os.getenv("WORKER_LEASE_SECONDS", "60"))

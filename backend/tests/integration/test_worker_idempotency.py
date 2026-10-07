@@ -1,5 +1,6 @@
 from uuid import uuid4
 
+from app.adapters.notifier import IncidentNotification
 from app.events.queue import QueueMessage
 from app.models import (
     CheckResultRecord,
@@ -84,8 +85,24 @@ def test_replayed_event_creates_one_incident_and_one_receipt(integration_engine)
         max_attempts=5,
     )
     factory = sessionmaker(integration_engine, expire_on_commit=False)
-    handle_quality_run_failed(message, factory)
-    handle_quality_run_failed(message, factory)
+
+    class FailsOnce:
+        calls = 0
+
+        def notify(self, _incident: IncidentNotification, _idempotency_key: str) -> None:
+            self.calls += 1
+            if self.calls == 1:
+                raise RuntimeError("Slack is temporarily unavailable")
+
+    notifier = FailsOnce()
+    try:
+        handle_quality_run_failed(message, factory, notifier)
+    except RuntimeError as exc:
+        assert str(exc) == "Slack is temporarily unavailable"
+    else:
+        raise AssertionError("first notification was expected to fail")
+    handle_quality_run_failed(message, factory, notifier)
+    assert notifier.calls == 2
 
     with Session(integration_engine) as inspect_session:
         incidents = inspect_session.scalars(

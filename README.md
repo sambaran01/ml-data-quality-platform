@@ -17,6 +17,8 @@ Visit `http://127.0.0.1:8000/health`. Integration tests are restricted to `datag
 
 Run the outbox worker in a second terminal with `python -m app.workers.worker`; it polls for failed quality-run events, creates incidents, retries transient failures, and dead-letters exhausted events.
 
+The worker always logs incident notifications. To also post to Slack, set `SLACK_WEBHOOK_URL` in the ignored `.env`; Slack delivery is disabled when it is unset, and delivery errors go through the outbox retry policy.
+
 Create a dataset, upload CSV bytes, submit a YAML contract, and request a gate result:
 
 ```powershell

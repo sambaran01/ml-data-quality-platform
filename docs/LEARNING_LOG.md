@@ -179,3 +179,9 @@
 - **Why this design:** The receipt and incident writes commit together; redelivery after a crash sees the receipt and safely skips duplicate effects.
 - **Key idea:** Insert receipt with `ON CONFLICT DO NOTHING`; a conflict means the event's effect already committed.
 - **Verify:** Run `pytest backend/tests/integration/test_worker_idempotency.py -q` and confirm occurrence count remains one after a replay.
+
+## Slice 4.6: Incident notifiers
+- **What it does:** Sends incident summaries to application logs and optionally a Slack incoming webhook.
+- **Why this design:** Logging works without setup; Slack is opt-in through an ignored environment secret and network errors return to the outbox retry loop.
+- **Key idea:** Persist generated incident IDs with the idempotency receipt so a notification retry does not recreate or recount an incident.
+- **Verify:** Run `pytest backend/tests/unit/test_notifier.py -q`; set `SLACK_WEBHOOK_URL` only when testing with a real private webhook.
