@@ -26,3 +26,28 @@ python -m app.workers.worker
 ```
 
 With both processes running, execute `python examples/incidents/run_demo.py`. It registers a uniquely named dataset and contract, submits a range violation, receives BLOCK, and waits up to 30 seconds for the worker to create an incident. The records remain in the local database so they can be inspected at `GET /incidents`.
+
+## Dashboard demo: healthy, corrupted, fixed
+
+Apply migrations, then run the API and worker in separate PowerShell terminals from the repository root:
+
+```powershell
+python -m alembic upgrade head
+uvicorn app.main:app --app-dir backend --reload --env-file .env
+python -m app.workers.worker
+```
+
+Load the three customer-data versions from a third terminal. The seeder registers its own dataset and versioned contract, submits `normal.csv`, `corrupted.csv`, then `normal.csv` again as v1/v2/v3. It waits for the worker to persist incidents from the BLOCK, then resolves them with an audited v3 transition.
+
+```powershell
+python examples/dashboard/seed_demo.py
+```
+
+Start the dashboard in another terminal and open `http://localhost:5173`:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+The overview, dataset detail, incident history, and contract source can all be opened from the left navigation and linked rows. Seeded records are retained in the local database; rerunning the seeder creates another uniquely named demo dataset.

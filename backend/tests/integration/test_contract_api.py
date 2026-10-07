@@ -32,6 +32,8 @@ def test_contract_api_creates_hashes_and_reads_versions(api_client) -> None:
     assert latest.json()["version"] == 2
     assert version_one.json()["content"] == first_source
     assert version_one.json()["spec"]["columns"]["value"]["type"] == "number"
+    versions = api_client.get("/contracts").json()
+    assert [item["version"] for item in versions if item["name"] == name] == [2, 1]
 
 
 def test_contract_api_reports_invalid_yaml_and_missing_version(api_client) -> None:

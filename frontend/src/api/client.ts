@@ -83,7 +83,27 @@ export interface Contract {
   content: string;
   content_hash: string;
   created_at: string;
-  spec: { name: string; version: number; min_rows?: number; columns: Record<string, unknown> };
+  spec: ContractSpec;
+}
+
+export interface ColumnContract {
+  type: "integer" | "number" | "string" | "boolean";
+  nullable: boolean;
+  minimum?: number | null;
+  maximum?: number | null;
+  allowed_values?: Array<string | number | boolean> | null;
+  regex?: string | null;
+  unique: boolean;
+  max_missing_pct?: number | null;
+}
+
+export interface ContractSpec {
+  name: string;
+  version: number;
+  min_rows?: number | null;
+  max_rows?: number | null;
+  allow_duplicates: boolean;
+  columns: Record<string, ColumnContract>;
 }
 
 export interface DashboardSummary {
@@ -129,4 +149,5 @@ export const api = {
   incident: (id: string) => request<Incident>(`/incidents/${id}`),
   transitionIncident: (id: string, to_status: "ACKNOWLEDGED" | "RESOLVED") => request<Incident>(`/incidents/${id}/transitions`, { method: "POST", body: JSON.stringify({ to_status, actor: "dashboard" }) }),
   contracts: () => request<Contract[]>("/contracts"),
+  contract: (name: string, version: number) => request<Contract>(`/contracts/${encodeURIComponent(name)}/versions/${version}`),
 };

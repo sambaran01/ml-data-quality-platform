@@ -105,6 +105,13 @@ class ContractRepository:
     def get(self, contract_id: UUID) -> ContractRecord | None:
         return self.session.get(ContractRecord, contract_id)
 
+    def list(self, *, limit: int = 200, offset: int = 0) -> list[ContractRecord]:
+        """Return stored contract versions newest-first for the dashboard catalog."""
+        statement = select(ContractRecord).order_by(
+            ContractRecord.name, ContractRecord.version.desc()
+        )
+        return list(self.session.scalars(statement.limit(limit).offset(offset)))
+
     def get_version(self, name: str, version: int) -> ContractRecord | None:
         statement = select(ContractRecord).where(
             ContractRecord.name == name, ContractRecord.version == version

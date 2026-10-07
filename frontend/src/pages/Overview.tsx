@@ -32,7 +32,7 @@ export default function Overview() {
   ] : [];
 
   return <>
-    <div className="page-heading">
+    <div className="page-heading text-left">
       <div><div className="eyebrow">QUALITY OPERATIONS</div><h1>Overview</h1><p>Monitor dataset health and quality gate activity.</p></div>
       <button className="icon-button" onClick={refresh} aria-label="Refresh dashboard" title="Refresh"><RefreshCw size={16} /></button>
     </div>

@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 5.4 complete
+- **Current slice / task:** Slice 5.5 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -43,9 +43,9 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 5 dashboard and frontend
 
 ## Next 3 tasks
-1. 5.5 Contract view and full demo
-2. Slice 6.1 lightweight local Compose stack
-3. Slice 6.2 Prometheus metrics and Grafana dashboard
+1. Slice 6.1 lightweight local Compose stack
+2. Slice 6.2 Prometheus metrics and Grafana dashboard
+3. Slice 6.3 structured logs with request/run IDs
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

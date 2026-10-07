@@ -1,6 +1,6 @@
 """YAML contract creation and versioned read endpoints."""
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -48,6 +48,19 @@ async def create_contract(
     except IntegrityError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, "Contract version already exists") from exc
     return response
+
+
+@router.get("", response_model=list[ContractRead])
+def list_contracts(
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_db_session),
+) -> list[ContractRead]:
+    """List immutable contract versions with their validated specifications."""
+    return [
+        _contract_response(item)
+        for item in ContractRepository(session).list(limit=limit, offset=offset)
+    ]
 
 
 @router.get("/{name}", response_model=ContractRead)

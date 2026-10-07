@@ -3,6 +3,7 @@ import { NavLink, Route, Routes } from "react-router-dom";
 import Overview from "./pages/Overview";
 import Datasets from "./pages/Datasets";
 import Incidents from "./pages/Incidents";
+import Contracts from "./pages/Contracts";
 
 const navigation = [
   { to: "/", label: "Overview", icon: Gauge },
@@ -37,6 +38,8 @@ export default function App() {
           <Route path="/datasets/:datasetId" element={<Datasets />} />
           <Route path="/incidents" element={<Incidents />} />
           <Route path="/incidents/:incidentId" element={<Incidents />} />
+          <Route path="/contracts" element={<Contracts />} />
+          <Route path="/contracts/:name/versions/:version" element={<Contracts />} />
           <Route path="*" element={<Overview />} />
         </Routes></div>
       </main>

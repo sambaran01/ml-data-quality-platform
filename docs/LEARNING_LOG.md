@@ -23,3 +23,9 @@
 - **Why this design:** The dashboard calls the same transition endpoint as other clients; the server remains authoritative about valid status changes.
 - **Key idea:** An incident is actionable while OPEN or ACKNOWLEDGED; RESOLVED and IGNORED are terminal states with a retained transition history.
 - **Verify it yourself:** Open an incident, acknowledge it, then resolve it and inspect the appended activity events.
+
+## 5.5 Contract view and seeded demo
+- **What it does:** Lists immutable contract versions, displays parsed column rules and source YAML, and seeds healthy/corrupted/fixed customer data through public APIs.
+- **Why this design:** The seeder behaves like a real pipeline client; it does not write directly to database tables or bypass the outbox worker.
+- **Key idea:** v1 establishes a healthy reference; v2 is compared with that baseline and blocks; v3 returns to the healthy distribution, then resolves the incident with an audited transition.
+- **Verify it yourself:** Start API and worker, run `python examples/dashboard/seed_demo.py`, then inspect `/datasets`, `/incidents`, and `/contracts` in the UI.
