@@ -141,7 +141,11 @@ resource "aws_ecs_service" "api" {
     container_name = "api"
     container_port = 8000
   }
-  depends_on = [aws_lb_listener.http, aws_iam_role_policy_attachment.execution]
+  depends_on = [
+    aws_lb_listener.http,
+    aws_iam_role_policy_attachment.execution,
+    aws_iam_role_policy.secrets,
+  ]
 }
 resource "aws_ecs_service" "worker" {
   name = "${var.name}-worker"
@@ -154,7 +158,10 @@ resource "aws_ecs_service" "worker" {
     security_groups = [var.worker_security_group_id]
     assign_public_ip = false
   }
-  depends_on = [aws_iam_role_policy_attachment.execution]
+  depends_on = [
+    aws_iam_role_policy_attachment.execution,
+    aws_iam_role_policy.secrets,
+  ]
 }
 output "repository_url" { value = aws_ecr_repository.app.repository_url }
 output "load_balancer_url" { value = "http://${aws_lb.api.dns_name}" }
