@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 4 complete
+- **Current slice / task:** Slice 5.1 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -40,12 +40,12 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 4.7 Crash recovery and end-to-end incident resilience tests
 
 ## In progress
-(none)
+- Slice 5 dashboard and frontend
 
 ## Next 3 tasks
-1. 5.1 Vite/React scaffold and API client
-2. 5.2 Overview page
-3. 5.3 Dataset list and detail views
+1. 5.2 Overview page
+2. 5.3 Dataset list and detail views
+3. 5.4 Incident list/detail lifecycle views
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -65,6 +65,8 @@ Updated by the agent at the end of every task. Keep it short and current.
 - python-dotenv: load local DATABASE_URL configuration for the API and migrations
 - SciPy: two-sample Kolmogorov-Smirnov testing for numeric drift
 - Evidently (dev only): independent data-drift cross-check in tests
+- React, React DOM, React Router, TypeScript, Vite, Tailwind CSS, and Recharts: typed dashboard, navigation, and quality/drift visualizations
+- Lucide React: consistent accessible interface icons
 
 ## Known bugs / TODOs
 - `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.

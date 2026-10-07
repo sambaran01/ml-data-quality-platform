@@ -1,0 +1,121 @@
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+
+export interface DatasetVersion {
+  id: string;
+  version: number;
+  content_hash: string;
+  row_count: number;
+  created_at: string;
+}
+
+export interface Dataset {
+  id: string;
+  name: string;
+  description: string | null;
+  created_at: string;
+  versions: DatasetVersion[];
+}
+
+export interface CheckResult {
+  id: string;
+  check_name: string;
+  status: "PASS" | "WARN" | "FAIL";
+  severity: string;
+  expected: unknown;
+  observed: unknown;
+  affected_columns: string[];
+  message: string;
+  awarded_points: string;
+  possible_points: string;
+}
+
+export interface QualityRun {
+  id: string;
+  dataset_version_id: string;
+  contract_id: string;
+  decision: "PASS" | "WARN" | "BLOCK";
+  score: string;
+  reasons: string[];
+  created_at: string;
+  check_results: CheckResult[];
+}
+
+export interface DriftResult {
+  id: string;
+  reference_version_id: string;
+  current_version_id: string;
+  drift_detected: boolean;
+  details: Array<Record<string, unknown>>;
+  created_at: string;
+}
+
+export interface IncidentEvent {
+  id: string;
+  event_type: string;
+  from_status: string | null;
+  to_status: string | null;
+  actor: string;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface Incident {
+  id: string;
+  dataset_id: string;
+  contract_id: string;
+  first_quality_run_id: string;
+  latest_quality_run_id: string;
+  check_name: string;
+  title: string;
+  description: string;
+  severity: string;
+  status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED" | "IGNORED";
+  occurrence_count: number;
+  created_at: string;
+  updated_at: string;
+  events: IncidentEvent[];
+}
+
+export interface Contract {
+  id: string;
+  name: string;
+  version: number;
+  content: string;
+  content_hash: string;
+  created_at: string;
+  spec: { name: string; version: number; min_rows?: number; columns: Record<string, unknown> };
+}
+
+export interface DashboardSummary {
+  dataset_count: number;
+  quality_run_count: number;
+  open_incident_count: number;
+  blocked_run_count: number;
+  recent_runs: QualityRun[];
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers },
+  });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null) as { detail?: string } | null;
+    throw new Error(detail?.detail ?? `Request failed (${response.status})`);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+export const api = {
+  summary: () => request<DashboardSummary>("/dashboard/summary"),
+  datasets: () => request<Dataset[]>("/datasets"),
+  dataset: (id: string) => request<Dataset>(`/datasets/${id}`),
+  runs: (limit = 100) => request<QualityRun[]>(`/quality-runs?limit=${limit}`),
+  scoreTrend: (datasetId?: string) => request<Array<{ run_id: string; dataset_id: string; dataset_name: string; version: number; score: number; decision: string; created_at: string }>>(`/dashboard/score-trend${datasetId ? `?dataset_id=${datasetId}` : ""}`),
+  drift: (datasetId: string) => request<DriftResult[]>(`/datasets/${datasetId}/drift-runs`),
+  incidents: () => request<Incident[]>("/incidents"),
+  incident: (id: string) => request<Incident>(`/incidents/${id}`),
+  transitionIncident: (id: string, to_status: "ACKNOWLEDGED" | "RESOLVED") => request<Incident>(`/incidents/${id}/transitions`, { method: "POST", body: JSON.stringify({ to_status, actor: "dashboard" }) }),
+  contracts: () => request<Contract[]>("/contracts"),
+};

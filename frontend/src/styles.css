@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1b2927;
+  background: #f5f7f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, a { font: inherit; }
+.app-shell { min-height: 100vh; }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 2; display: flex; width: 232px; flex-direction: column; border-right: 1px solid #e0e7e4; background: #fff; padding: 23px 14px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 7px 30px; color: inherit; text-decoration: none; }
+.brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 7px; background: #d9f1e8; color: #087a58; }
+.brand strong { display: block; font-size: 15px; line-height: 1.2; }
+.brand small { display: block; margin-top: 4px; color: #82918d; font-size: 9px; font-weight: 700; }
+.nav-label { padding: 0 10px 8px; color: #91a09c; font-size: 10px; font-weight: 700; }
+.sidebar nav { display: grid; gap: 3px; }
+.nav-item { display: flex; min-height: 39px; align-items: center; gap: 11px; border-radius: 5px; padding: 0 10px; color: #667672; font-size: 13px; text-decoration: none; }
+.nav-item:hover { background: #f4f7f6; color: #253b36; }
+.nav-item.active { background: #e9f5f0; color: #087a58; font-weight: 650; }
+.sidebar-footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 12px 9px 3px; color: #75847f; font-size: 11px; }
+.status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #25a579; }
+.main-area { min-height: 100vh; margin-left: 232px; }
+.topbar { display: flex; height: 58px; align-items: center; justify-content: space-between; border-bottom: 1px solid #e0e7e4; background: #fff; padding: 0 30px; color: #667672; font-size: 12px; }
+.topbar-status { display: flex; align-items: center; gap: 8px; color: #84928e; font-size: 9px; font-weight: 700; }
+.topbar-status .status-dot { width: 6px; height: 6px; }
+.page-content { max-width: 1440px; margin: 0 auto; padding: 30px; }
+.empty-state { display: grid; min-height: 260px; place-content: center; justify-items: center; gap: 8px; color: #778681; font-size: 13px; }
+@media (max-width: 680px) {
+  .sidebar { position: static; width: auto; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #e0e7e4; }
+  .brand { padding: 0 2px 12px; }
+  .nav-label, .sidebar-footer { display: none; }
+  .sidebar nav { display: flex; overflow-x: auto; }
+  .nav-item { flex: 0 0 auto; min-height: 36px; gap: 7px; padding: 0 9px; font-size: 12px; }
+  .main-area { margin-left: 0; }
+  .topbar { height: 46px; padding: 0 16px; }
+  .page-content { padding: 20px 16px; }
+}
