@@ -1,0 +1,117 @@
+"""Relational records for datasets, contracts, and quality runs."""
+
+from datetime import datetime
+from decimal import Decimal
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    """Shared metadata for application tables and Alembic."""
+
+
+class DatasetRecord(Base):
+    __tablename__ = "datasets"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(200), unique=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    versions: Mapped[list["DatasetVersionRecord"]] = relationship(
+        back_populates="dataset", cascade="all, delete-orphan"
+    )
+
+
+class DatasetVersionRecord(Base):
+    __tablename__ = "dataset_versions"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "version", name="uq_dataset_versions_dataset_version"),
+        CheckConstraint("version > 0", name="ck_dataset_versions_positive_version"),
+        CheckConstraint("row_count >= 0", name="ck_dataset_versions_nonnegative_rows"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    dataset_id: Mapped[UUID] = mapped_column(
+        ForeignKey("datasets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    storage_key: Mapped[str] = mapped_column(Text, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    row_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    dataset: Mapped[DatasetRecord] = relationship(back_populates="versions")
+
+
+class ContractRecord(Base):
+    __tablename__ = "contracts"
+    __table_args__ = (
+        UniqueConstraint("name", "version", name="uq_contracts_name_version"),
+        CheckConstraint("version > 0", name="ck_contracts_positive_version"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class QualityRunRecord(Base):
+    __tablename__ = "quality_runs"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    dataset_version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("dataset_versions.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    contract_id: Mapped[UUID] = mapped_column(
+        ForeignKey("contracts.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    decision: Mapped[str] = mapped_column(String(10), nullable=False)
+    score: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
+    reasons: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    check_results: Mapped[list["CheckResultRecord"]] = relationship(
+        back_populates="quality_run", cascade="all, delete-orphan"
+    )
+
+
+class CheckResultRecord(Base):
+    __tablename__ = "check_results"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    quality_run_id: Mapped[UUID] = mapped_column(
+        ForeignKey("quality_runs.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    check_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False)
+    severity: Mapped[str] = mapped_column(String(20), nullable=False)
+    expected: Mapped[dict | list | str | int | float | None] = mapped_column(JSON)
+    observed: Mapped[dict | list | str | int | float | None] = mapped_column(JSON)
+    affected_columns: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    awarded_points: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
+    possible_points: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
+    quality_run: Mapped[QualityRunRecord] = relationship(back_populates="check_results")

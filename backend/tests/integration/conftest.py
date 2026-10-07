@@ -1,0 +1,22 @@
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+
+import pytest
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[3]
+load_dotenv(ROOT / ".env")
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+if not TEST_DATABASE_URL:
+    raise RuntimeError("TEST_DATABASE_URL must be set; integration tests never use DATABASE_URL")
+if urlparse(TEST_DATABASE_URL).path.lstrip("/") != "datagate_test":
+    raise RuntimeError("Integration tests are restricted to the datagate_test database")
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+
+
+@pytest.fixture(scope="session")
+def integration_database_url() -> str:
+    """Provide the guarded test-only connection URL to integration tests."""
+    assert TEST_DATABASE_URL is not None
+    return TEST_DATABASE_URL

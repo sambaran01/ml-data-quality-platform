@@ -77,3 +77,9 @@
 - **Why this design:** A fixed train/test split and seed make the degradation example repeatable.
 - **Key idea:** The protected training path fits only after the gate decision and stops on BLOCK.
 - **Verify:** Run `python examples/ml_pipeline/run_demo.py`.
+
+## Slice 2.1: Persistence schema
+- **What it does:** Stores dataset identities and versions, contracts, quality runs, and per-check results in PostgreSQL.
+- **Why this design:** UUID keys and foreign keys preserve relationships; Alembic records schema changes while SQLAlchemy models remain the application mapping.
+- **Key idea:** A dataset is stable identity, while each immutable dataset version carries its content hash and row count.
+- **Verify:** Run `alembic upgrade head` and `alembic downgrade base` with `DATABASE_URL` set to `datagate_test`.

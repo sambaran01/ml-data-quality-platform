@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 1 complete; unit/e2e tests, Ruff, and demo verified
+- **Current slice / task:** Slice 2, task 2.1 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -19,14 +19,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 1.7 Configured weighted scoring with per-check explanations
 - 1.8 `dq check` CLI and gate exit codes
 - 1.9 Healthy-versus-corrupted sklearn demo
+- 2.1 SQLAlchemy persistence models and reversible Alembic schema migration
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. Regenerate pinned `requirements.txt` from `pyproject.toml`
-2. Owner confirms Slice 1
-3. 2.1 SQLAlchemy models and Alembic migration
+1. 2.2 Repository layer
+2. 2.3 ObjectStorage interface and LocalStorage
+3. 2.4 Dataset and version endpoints
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -40,6 +41,10 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Pydantic: validated structured profile, contract, check, and gate results
 - PyYAML: safe YAML contract and scoring configuration parsing
 - scikit-learn: reproducible model degradation demo
+- SQLAlchemy: persistence models and repositories for Slice 2
+- Alembic: versioned schema migrations
+- psycopg[binary]: PostgreSQL 18 connectivity without a system driver install
+- python-dotenv: load local DATABASE_URL configuration for the API and migrations
 
 ## Known bugs / TODOs
 - `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.
