@@ -65,3 +65,15 @@ def test_dashboard_cors_allows_vite_origin(api_client) -> None:
     )
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_dashboard_config_reports_live_gate_thresholds(api_client) -> None:
+    response = api_client.get("/dashboard/config")
+    assert response.status_code == 200
+    assert response.json() == {"pass_minimum": 98, "block_below": 60}
+
+
+def test_dashboard_drift_config_reports_live_psi_thresholds(api_client) -> None:
+    response = api_client.get("/dashboard/drift-config")
+    assert response.status_code == 200
+    assert response.json() == {"psi_warn": 0.1, "psi_drift": 0.25}

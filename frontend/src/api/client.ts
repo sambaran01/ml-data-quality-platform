@@ -9,7 +9,7 @@ export function getAuthContext(): AuthContext | null {
   try {
     const payload = token.split(".")[1];
     if (!payload) return null;
-    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(payload.length / 4) * 4, "=");
     const claims = JSON.parse(atob(normalized)) as { sub?: unknown; role?: unknown };
     if (typeof claims.sub !== "string" || !["Admin", "Engineer", "Viewer"].includes(String(claims.role))) return null;
     return { subject: claims.sub, role: claims.role as AuthContext["role"] };
@@ -150,6 +150,28 @@ export interface ScorePoint {
   created_at: string;
 }
 
+export interface GateConfig { pass_minimum: number; block_below: number; }
+export interface DriftConfig { psi_warn: number; psi_drift: number; }
+
+export interface DistributionBin {
+  label: string;
+  lower: number | null;
+  upper: number | null;
+  reference_count: number;
+  current_count: number;
+}
+
+export interface DistributionComparison {
+  column: string;
+  kind: "numeric" | "categorical";
+  reference_version_id: string | null;
+  current_version_id: string;
+  reference_sample_count: number;
+  current_sample_count: number;
+  truncated: boolean;
+  bins: DistributionBin[];
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getAccessToken();
   const response = await fetch(`${API_BASE}${path}`, {
@@ -187,11 +209,24 @@ export const api = {
   dataset: (id: string) => request<Dataset>(`/datasets/${id}`),
   runs: (limit = 100, datasetId?: string) => request<QualityRun[]>(`/quality-runs?limit=${limit}${datasetId ? `&dataset_id=${datasetId}` : ""}`),
   run: (id: string) => request<QualityRun>(`/quality-runs/${id}`),
-  scoreTrend: (datasetId?: string) => request<ScorePoint[]>(`/dashboard/score-trend${datasetId ? `?dataset_id=${datasetId}` : ""}`),
+  gateConfig: () => request<GateConfig>("/dashboard/config"),
+  driftConfig: () => request<DriftConfig>("/dashboard/drift-config"),
+  scoreTrend: (datasetId?: string, limit = 200) => request<ScorePoint[]>(`/dashboard/score-trend?limit=${limit}${datasetId ? `&dataset_id=${datasetId}` : ""}`),
+  distribution: (datasetId: string, column: string, currentVersionId?: string, referenceVersionId?: string) => {
+    const params = new URLSearchParams({ column });
+    if (currentVersionId) params.set("current_version_id", currentVersionId);
+    if (referenceVersionId) params.set("reference_version_id", referenceVersionId);
+    return request<DistributionComparison>(`/datasets/${datasetId}/distribution?${params}`);
+  },
+  registerDataset: (name: string, description?: string) => request<Dataset>("/datasets", { method: "POST", body: JSON.stringify({ name, description }) }),
+  uploadVersion: (datasetId: string, csv: string) => request<DatasetVersion>(`/datasets/${datasetId}/versions`, {
+    method: "POST", headers: { "Content-Type": "text/csv" }, body: csv,
+  }),
+  runGate: (datasetVersionId: string, contractName: string) => request<{ decision: "PASS" | "WARN" | "BLOCK"; score: number; reasons: string[]; run_id: string }>("/pipeline/quality-gate", { method: "POST", body: JSON.stringify({ dataset_version_id: datasetVersionId, contract_name: contractName }) }),
   drift: (datasetId: string) => request<DriftResult[]>(`/datasets/${datasetId}/drift-runs`),
   incidents: () => request<Incident[]>("/incidents"),
   incident: (id: string) => request<Incident>(`/incidents/${id}`),
-  transitionIncident: (id: string, to_status: "ACKNOWLEDGED" | "RESOLVED") => request<Incident>(`/incidents/${id}/transitions`, { method: "POST", body: JSON.stringify({ to_status, actor: "dashboard" }) }),
+  transitionIncident: (id: string, to_status: "ACKNOWLEDGED" | "RESOLVED" | "IGNORED", reason?: string) => request<Incident>(`/incidents/${id}/transitions`, { method: "POST", body: JSON.stringify({ to_status, actor: "dashboard", reason }) }),
   contracts: () => request<Contract[]>("/contracts"),
   contract: (name: string, version: number) => request<Contract>(`/contracts/${encodeURIComponent(name)}/versions/${version}`),
 };

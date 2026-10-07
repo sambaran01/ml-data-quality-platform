@@ -14,8 +14,23 @@ from app.models import (
     QualityRunRecord,
 )
 from app.schemas.quality_runs import QualityRunRead
+from app.services.quality_gate import load_drift_config, load_quality_config
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+
+
+@router.get("/config")
+def dashboard_config() -> dict[str, float]:
+    """Expose the score boundaries currently used by the quality gate."""
+    config = load_quality_config()
+    return {"pass_minimum": config.pass_minimum, "block_below": config.block_below}
+
+
+@router.get("/drift-config")
+def dashboard_drift_config() -> dict[str, float]:
+    """Expose configured drift effect thresholds for the dashboard charts."""
+    config = load_drift_config()
+    return {"psi_warn": config.psi_warn, "psi_drift": config.psi_drift}
 
 
 @router.get("/summary")
