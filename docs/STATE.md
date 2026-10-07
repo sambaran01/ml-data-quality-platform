@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 3, task 3.1 complete
+- **Current slice / task:** Slice 3, task 3.2 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -26,14 +26,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 2.5 YAML contract creation and versioned read endpoints
 - 2.6 Stored-data quality gate, persisted check evidence, and quality-run query endpoints
 - 3.1 Hand-implemented numeric Population Stability Index
+- 3.2 SciPy KS test gated by both p-value and configured effect size
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 3.2 KS with effect-size handling
-2. 3.3 Categorical comparison and Jensen-Shannon divergence
-3. 3.4 Reference selection and drift persistence
+1. 3.3 Categorical comparison and Jensen-Shannon divergence
+2. 3.4 Reference selection and drift persistence
+3. 3.5 Drift integration into scoring
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

@@ -119,3 +119,9 @@
 - **Why this design:** Reference-derived quantile buckets are explainable and comparable; no drift library hides the statistic.
 - **Key idea:** `PSI = sum((current_pct - reference_pct) * ln(current_pct / reference_pct))`, with a small epsilon for empty bins.
 - **Verify:** Run `pytest backend/tests/unit/test_psi.py -q`.
+
+## Slice 3.2: KS with effect size
+- **What it does:** Compares numeric samples with SciPy's two-sample KS statistic and p-value.
+- **Why this design:** Large samples can make tiny distribution differences significant; the decision also requires KS statistic `D` to meet its configured effect-size floor.
+- **Key idea:** KS drift is flagged when `p <= alpha AND D >= min_effect`; a high PSI can independently indicate a practically large shift.
+- **Verify:** Run `pytest backend/tests/unit/test_numeric_drift.py -q` and compare the low-effect large-sample case.
