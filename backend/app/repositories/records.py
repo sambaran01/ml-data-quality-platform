@@ -158,12 +158,23 @@ class QualityRunRepository:
         )
         return self.session.scalar(statement)
 
-    def list(self, *, limit: int = 100, offset: int = 0) -> list[QualityRunRecord]:
+    def list(
+        self,
+        *,
+        limit: int = 100,
+        offset: int = 0,
+        dataset_id: UUID | None = None,
+    ) -> list[QualityRunRecord]:
         statement = (
             select(QualityRunRecord)
             .options(selectinload(QualityRunRecord.check_results))
             .order_by(QualityRunRecord.created_at.desc(), QualityRunRecord.id)
         )
+        if dataset_id is not None:
+            statement = statement.join(
+                DatasetVersionRecord,
+                QualityRunRecord.dataset_version_id == DatasetVersionRecord.id,
+            ).where(DatasetVersionRecord.dataset_id == dataset_id)
         return list(self.session.scalars(statement.limit(limit).offset(offset)))
 
 

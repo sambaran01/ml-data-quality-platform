@@ -7,16 +7,37 @@ from uuid import UUID
 import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pandas.errors import EmptyDataError, ParserError
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.adapters.storage import ObjectStorage
 from app.api.dependencies import get_db_session, get_object_storage
-from app.models import DatasetRecord
+from app.models import DatasetRecord, DatasetVersionRecord, DriftRunRecord
 from app.repositories.records import DatasetRepository, DatasetVersionRepository
 from app.schemas.datasets import DatasetCreate, DatasetRead, DatasetVersionRead
+from app.schemas.drift_runs import DriftRunRead
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
+
+
+@router.get("/{dataset_id}/drift-runs", response_model=list[DriftRunRead])
+def list_dataset_drift_runs(
+    dataset_id: UUID, session: Session = Depends(get_db_session)
+) -> list[DriftRunRecord]:
+    """Return saved reference comparisons for every version in a dataset."""
+    if DatasetRepository(session).get(dataset_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dataset not found")
+    statement = (
+        select(DriftRunRecord)
+        .join(
+            DatasetVersionRecord,
+            DriftRunRecord.current_version_id == DatasetVersionRecord.id,
+        )
+        .where(DatasetVersionRecord.dataset_id == dataset_id)
+        .order_by(DriftRunRecord.created_at, DriftRunRecord.id)
+    )
+    return list(session.scalars(statement))
 
 
 @router.post("", response_model=DatasetRead, status_code=status.HTTP_201_CREATED)

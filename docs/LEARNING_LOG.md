@@ -11,3 +11,9 @@
 - **Why this design:** Aggregates are computed from the same persisted tables as run/incident APIs, so the overview needs no cache or duplicated state.
 - **Key idea:** The trend joins `quality_runs -> dataset_versions -> datasets` and reverses the newest-first limited query for chronological charting.
 - **Verify it yourself:** `GET /dashboard/summary` and `GET /dashboard/score-trend`, or open the frontend Overview.
+
+## 5.3 Dataset inventory and detail
+- **What it does:** Lists registered datasets and shows their immutable versions, gate scores/checks, and persisted drift evidence.
+- **Why this design:** Detail reads are dataset-scoped over persisted API records, so the browser remains a presentation layer rather than a second evaluator.
+- **Key idea:** A score belongs to a dataset version; drift evidence links its current version to a selected reference version.
+- **Verify it yourself:** Open `/datasets`, select a dataset, and compare the version IDs in the drift section with `GET /datasets/{id}/drift-runs`.

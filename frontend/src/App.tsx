@@ -1,6 +1,7 @@
 import { Activity, AlertTriangle, Boxes, FileText, Gauge } from "lucide-react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import Overview from "./pages/Overview";
+import Datasets from "./pages/Datasets";
 
 const navigation = [
   { to: "/", label: "Overview", icon: Gauge },
@@ -31,6 +32,8 @@ export default function App() {
         <header className="topbar"><span>Data operations</span><span className="topbar-status"><i className="status-dot" />LOCAL ENVIRONMENT</span></header>
         <div className="page-content"><Routes>
           <Route path="/" element={<Overview />} />
+          <Route path="/datasets" element={<Datasets />} />
+          <Route path="/datasets/:datasetId" element={<Datasets />} />
           <Route path="*" element={<Overview />} />
         </Routes></div>
       </main>

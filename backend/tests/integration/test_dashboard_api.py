@@ -39,6 +39,21 @@ def test_dashboard_summary_and_score_trend_use_persisted_runs(api_client) -> Non
     assert trend[0]["version"] == 1
     assert trend[0]["decision"] == "PASS"
 
+    next_version = api_client.post(
+        f"/datasets/{dataset['id']}/versions",
+        content=b"id,value\n1,4.1\n2,5.1\n",
+        headers={"content-type": "text/csv"},
+    ).json()
+    api_client.post(
+        "/pipeline/quality-gate",
+        json={"dataset_version_id": next_version["id"], "contract_name": contract_name},
+    )
+    drift_runs = api_client.get(f"/datasets/{dataset['id']}/drift-runs")
+    assert drift_runs.status_code == 200
+    assert len(drift_runs.json()) == 1
+    assert drift_runs.json()[0]["reference_version_id"] == version["id"]
+    assert len(api_client.get(f"/quality-runs?dataset_id={dataset['id']}").json()) == 2
+
 
 def test_dashboard_cors_allows_vite_origin(api_client) -> None:
     response = api_client.options(

@@ -112,10 +112,11 @@ def run_quality_gate(
 def list_quality_runs(
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
+    dataset_id: UUID | None = Query(default=None),
     session: Session = Depends(get_db_session),
 ) -> list[QualityRunRecord]:
     """Return persisted quality runs with their individual check evidence."""
-    return QualityRunRepository(session).list(limit=limit, offset=offset)
+    return QualityRunRepository(session).list(limit=limit, offset=offset, dataset_id=dataset_id)
 
 
 @router.get("/quality-runs/{run_id}", response_model=QualityRunRead)
