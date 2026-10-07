@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** README system architecture diagram complete
+- **Current slice / task:** Frontend Kinetic Orange redesign in progress
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -48,6 +48,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - README performance suite records five measured runs after one discarded warmup for sections A through F, plus fixture, drift, model, and test collection results
 - README rewritten with the measured summary, reproducible commands, project guide, limitations, and a passing prose rules checker
 - README system architecture diagram expanded to show API boundaries, evaluation libraries, storage adapters, outbox, worker, notifiers, and monitoring
+- Frontend Kinetic Orange token system, self-hosted Latin font subsets, React Query provider, and Vitest scripts established
 
 ## In progress
 - Slice 7 cloud foundation
@@ -82,6 +83,10 @@ Updated by the agent at the end of every task. Keep it short and current.
 - React, React DOM, React Router, TypeScript, Vite, Tailwind CSS, and Recharts: typed dashboard, navigation, and quality/drift visualizations
 - Lucide React: consistent accessible interface icons
 - boto3: AWS SDK used by the S3-backed ObjectStorage adapter (added in task 7.1)
+- TanStack Query: cache and coordinate frontend API server state
+- D3 array, scale, and shape: render compact accessible SVG data visualizations
+- Fontsource Archivo Black, Space Mono, and Inter: bundle display, metadata, and body fonts for offline Docker builds
+- Vitest, Testing Library, jsdom, and Playwright (dev only): component tests and responsive browser screenshots
 
 ## Known bugs / TODOs
 - `requirements.txt` is a pip-freeze snapshot; `pyproject.toml` remains the dependency source of truth.

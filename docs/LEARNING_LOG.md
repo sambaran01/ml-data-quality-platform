@@ -101,3 +101,9 @@
 - **Why this design:** It makes the modular monolith and the separate worker responsibilities visible without suggesting the pure libraries depend on infrastructure.
 - **Key idea:** A blocked run and its outbox event commit together, then a worker processes the durable event.
 - **Verify it yourself:** Run `python scripts/check_readme.py` and inspect the Architecture section.
+
+## Kinetic Orange frontend foundation
+- **What it does:** Centralizes the strict three-color palette, responsive type and spacing scale, local font faces, and shared query client.
+- **Why this design:** CSS variables keep the palette auditable, while Latin font subsets keep bundled fonts smaller and available offline.
+- **Key idea:** Interface colors and type choices resolve from tokens, so components do not introduce extra colors or remote font requests.
+- **Verify it yourself:** Run `npm run build` from `frontend/` and inspect emitted font assets.
