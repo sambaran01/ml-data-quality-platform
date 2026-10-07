@@ -4,3 +4,4 @@ psi_drift: 0.25
 ks_alpha: 0.05
 ks_min_effect_size: 0.1
 jensen_shannon_warn: 0.1
+jensen_shannon_drift: 0.2

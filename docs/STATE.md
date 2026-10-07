@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 3, task 3.2 complete
+- **Current slice / task:** Slice 3, task 3.3 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -27,14 +27,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 2.6 Stored-data quality gate, persisted check evidence, and quality-run query endpoints
 - 3.1 Hand-implemented numeric Population Stability Index
 - 3.2 SciPy KS test gated by both p-value and configured effect size
+- 3.3 Categorical Jensen-Shannon divergence with missing/unseen category handling
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 3.3 Categorical comparison and Jensen-Shannon divergence
-2. 3.4 Reference selection and drift persistence
-3. 3.5 Drift integration into scoring
+1. 3.4 Reference selection and drift persistence
+2. 3.5 Drift integration into scoring
+3. 3.6 Evidently development cross-check
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

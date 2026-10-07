@@ -125,3 +125,9 @@
 - **Why this design:** Large samples can make tiny distribution differences significant; the decision also requires KS statistic `D` to meet its configured effect-size floor.
 - **Key idea:** KS drift is flagged when `p <= alpha AND D >= min_effect`; a high PSI can independently indicate a practically large shift.
 - **Verify:** Run `pytest backend/tests/unit/test_numeric_drift.py -q` and compare the low-effect large-sample case.
+
+## Slice 3.3: Categorical drift
+- **What it does:** Measures category-distribution change with Jensen-Shannon divergence.
+- **Why this design:** The union of categories preserves unseen values, and a dedicated missing bucket keeps null shifts visible.
+- **Key idea:** Base-2 Jensen-Shannon divergence is the mean KL divergence to the midpoint distribution and is bounded from 0 to 1.
+- **Verify:** Run `pytest backend/tests/unit/test_categorical_drift.py -q`.
