@@ -122,6 +122,7 @@ export const api = {
   datasets: () => request<Dataset[]>("/datasets"),
   dataset: (id: string) => request<Dataset>(`/datasets/${id}`),
   runs: (limit = 100, datasetId?: string) => request<QualityRun[]>(`/quality-runs?limit=${limit}${datasetId ? `&dataset_id=${datasetId}` : ""}`),
+  run: (id: string) => request<QualityRun>(`/quality-runs/${id}`),
   scoreTrend: (datasetId?: string) => request<ScorePoint[]>(`/dashboard/score-trend${datasetId ? `?dataset_id=${datasetId}` : ""}`),
   drift: (datasetId: string) => request<DriftResult[]>(`/datasets/${datasetId}/drift-runs`),
   incidents: () => request<Incident[]>("/incidents"),

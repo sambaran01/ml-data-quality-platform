@@ -17,3 +17,9 @@
 - **Why this design:** Detail reads are dataset-scoped over persisted API records, so the browser remains a presentation layer rather than a second evaluator.
 - **Key idea:** A score belongs to a dataset version; drift evidence links its current version to a selected reference version.
 - **Verify it yourself:** Open `/datasets`, select a dataset, and compare the version IDs in the drift section with `GET /datasets/{id}/drift-runs`.
+
+## 5.4 Incident workflow
+- **What it does:** Filters incidents by lifecycle state, displays failure evidence and the audit timeline, and submits acknowledge/resolve transitions.
+- **Why this design:** The dashboard calls the same transition endpoint as other clients; the server remains authoritative about valid status changes.
+- **Key idea:** An incident is actionable while OPEN or ACKNOWLEDGED; RESOLVED and IGNORED are terminal states with a retained transition history.
+- **Verify it yourself:** Open an incident, acknowledge it, then resolve it and inspect the appended activity events.

@@ -63,6 +63,11 @@ def test_incident_lifecycle_api_records_events_and_rejects_invalid_transitions(
         version_id = version.id
         run_id = run.id
 
+    detail = api_client.get(f"/incidents/{incident_id}")
+    assert detail.status_code == 200
+    assert detail.json()["dataset_id"] == str(dataset_id)
+    assert detail.json()["events"] == []
+
     acknowledged = api_client.post(
         f"/incidents/{incident_id}/transitions",
         json={"to_status": "ACKNOWLEDGED", "actor": "tester", "reason": "investigating"},
