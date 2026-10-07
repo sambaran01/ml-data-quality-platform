@@ -101,6 +101,7 @@ dq check --data datasets/fixtures/normal.csv --contract contracts/customer_data.
 python examples/ml_pipeline/run_demo.py
 python examples/drift_detection/run_demo.py
 python -m app.workers.worker
+python examples/incidents/run_demo.py
 python -m alembic upgrade head
 uvicorn app.main:app --app-dir backend --reload --env-file .env
 ```

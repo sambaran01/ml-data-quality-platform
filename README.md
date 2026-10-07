@@ -19,6 +19,8 @@ Run the outbox worker in a second terminal with `python -m app.workers.worker`; 
 
 The worker always logs incident notifications. To also post to Slack, set `SLACK_WEBHOOK_URL` in the ignored `.env`; Slack delivery is disabled when it is unset, and delivery errors go through the outbox retry policy.
 
+To see the full incident path, run the API and worker in separate terminals, then run `python examples/incidents/run_demo.py`. The script submits a range-violating dataset, receives a BLOCK decision, and waits for the worker-created incident.
+
 Create a dataset, upload CSV bytes, submit a YAML contract, and request a gate result:
 
 ```powershell

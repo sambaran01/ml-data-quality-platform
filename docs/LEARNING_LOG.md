@@ -185,3 +185,9 @@
 - **Why this design:** Logging works without setup; Slack is opt-in through an ignored environment secret and network errors return to the outbox retry loop.
 - **Key idea:** Persist generated incident IDs with the idempotency receipt so a notification retry does not recreate or recount an incident.
 - **Verify:** Run `pytest backend/tests/unit/test_notifier.py -q`; set `SLACK_WEBHOOK_URL` only when testing with a real private webhook.
+
+## Slice 4.7: Worker crash resilience
+- **What it does:** Tests reclaiming an expired processing lease after an incident transaction commits but before the worker acknowledges the outbox row.
+- **Why this design:** A deterministic expired-lease test exercises the same persisted state as process termination without flaky OS process timing.
+- **Key idea:** The receipt and incident commit together; the replay sees the receipt, avoids duplicate incident effects, and then completes the queue event.
+- **Verify:** Run `pytest backend/tests/integration/test_worker_resilience.py -q`; run the live flow with `python examples/incidents/run_demo.py` while API and worker are running.

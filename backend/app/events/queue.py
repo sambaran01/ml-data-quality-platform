@@ -106,6 +106,21 @@ class PostgresOutboxQueue:
         )
         if event is None:
             return None
+        if event.status == "PROCESSING" and event.attempt_count >= event.max_attempts:
+            event.status = "DEAD"
+            event.locked_at = None
+            event.last_error = "worker lease expired after maximum attempts"
+            self.session.add(
+                DeadLetterRecord(
+                    outbox_event_id=event.id,
+                    event_type=event.event_type,
+                    payload=event.payload,
+                    attempt_count=event.attempt_count,
+                    last_error=event.last_error,
+                )
+            )
+            self.session.flush()
+            return None
         event.status = "PROCESSING"
         event.locked_at = func.now()
         event.attempt_count += 1

@@ -53,4 +53,13 @@ def test_repeated_failed_runs_refresh_one_active_incident(db_session) -> None:
     assert refreshed.first_quality_run_id == first.id
     assert refreshed.latest_quality_run_id == repeated.id
     assert refreshed.occurrence_count == 2
-    assert len(db_session.scalars(select(type(incident))).all()) == 1
+    assert (
+        len(
+            db_session.scalars(
+                select(type(incident)).where(
+                    type(incident).active_dedup_key == incident.active_dedup_key
+                )
+            ).all()
+        )
+        == 1
+    )

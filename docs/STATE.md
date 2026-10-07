@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 4, task 4.6 complete
+- **Current slice / task:** Slice 4 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -37,14 +37,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 4.4 Worker leasing, exponential retries, and dead-letter persistence
 - 4.5 Durable idempotency receipts prevent replayed effects
 - 4.6 Log notifications and optional Slack incoming webhook adapter
+- 4.7 Crash recovery and end-to-end incident resilience tests
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 4.7 Worker crash resilience tests
-2. 5.1 Vite/React scaffold and API client
-3. 5.2 Overview page
+1. 5.1 Vite/React scaffold and API client
+2. 5.2 Overview page
+3. 5.3 Dataset list and detail views
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
