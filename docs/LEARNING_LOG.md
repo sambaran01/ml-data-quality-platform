@@ -71,3 +71,9 @@
 - **Why this design:** Reusable modules keep network, persistence, and compute boundaries legible; an initial zero task count lets infrastructure and ECR exist before the first app image is published.
 - **Key idea:** Security groups express the intended traffic path: internet to ALB, ALB to API, and API/worker to PostgreSQL; task IAM only grants object access and secret reads.
 - **Verify it yourself:** From `infrastructure/terraform/environments/dev`, run `terraform init -backend=false`, `terraform fmt -check -recursive ../../..`, and `terraform validate` after installing Terraform locally.
+
+## 7.2 S3 object storage adapter
+- **What it does:** Stores and retrieves dataset bytes from S3 through the existing `ObjectStorage` contract, while local development keeps using the filesystem adapter.
+- **Why this design:** The AWS client is constructed only when the S3 backend is selected, and it uses the standard AWS credential chain rather than passing credentials through application code.
+- **Key idea:** Both adapters enforce identical logical key rules and treat reads/deletes of absent keys consistently (`FileNotFoundError` and `False`).
+- **Verify it yourself:** Run `.venv/Scripts/python.exe -m pytest -q --basetemp=.pytest-tmp backend/tests/unit/test_storage_adapters.py backend/tests/unit/test_local_storage.py`.

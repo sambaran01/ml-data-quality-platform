@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 7.1 complete
+- **Current slice / task:** Slice 7.2 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -50,9 +50,9 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 7 cloud foundation
 
 ## Next 3 tasks
-1. Slice 7.2 S3Storage adapter
-2. Slice 7.3 CI image build and manual-approval deploy
-3. Slice 7.4 teardown guide and cost estimate
+1. Slice 7.3 CI image build and manual-approval deploy
+2. Slice 7.4 teardown guide and cost estimate
+3. Cloud deployment walkthrough after owner review
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -87,6 +87,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - The pandas quality engine processed the 1M-row benchmark in 0.609 seconds at 193.6 MiB peak RSS; duplicate-row detection was the slowest check at 1M.
 - ADR-009 defers Polars/DuckDB: pandas completed the 1M-row benchmark in 0.609 seconds at 193.6 MiB peak RSS; candidate engines were not separately benchmarked.
 - Terraform CLI is not installed in this environment, so `terraform fmt` and `terraform init -backend=false && terraform validate` could not be run for task 7.1.
+- Pytest needs `--basetemp=.pytest-tmp` because the default Windows temp path is outside the writable workspace. Targeted storage tests pass (15); the full suite stalls during collection / the first HTTP health test in this execution environment and was interrupted.
 
 ## Open questions
 (none)

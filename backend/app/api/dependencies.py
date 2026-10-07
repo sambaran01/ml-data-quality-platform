@@ -4,7 +4,7 @@ from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
-from app.adapters.local_storage import local_storage_from_environment
+from app.adapters.local_storage import storage_from_environment
 from app.adapters.storage import ObjectStorage
 from app.core.database import get_session_factory
 
@@ -20,4 +20,4 @@ def get_db_session() -> Iterator[Session]:
 
 def get_object_storage() -> ObjectStorage:
     """Provide the configured storage adapter to routes and services."""
-    return local_storage_from_environment()
+    return storage_from_environment()

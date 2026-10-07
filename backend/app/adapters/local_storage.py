@@ -54,3 +54,15 @@ class LocalStorage:
 def local_storage_from_environment() -> ObjectStorage:
     """Build local storage from the optional OBJECT_STORAGE_PATH setting."""
     return LocalStorage(os.getenv("OBJECT_STORAGE_PATH", "local_data/objects"))
+
+
+def storage_from_environment() -> ObjectStorage:
+    """Select local or S3 storage using OBJECT_STORAGE_BACKEND."""
+    backend = os.getenv("OBJECT_STORAGE_BACKEND", "local").lower()
+    if backend == "local":
+        return local_storage_from_environment()
+    if backend == "s3":
+        from app.adapters.s3_storage import s3_storage_from_environment
+
+        return s3_storage_from_environment()
+    raise ValueError(f"Unsupported OBJECT_STORAGE_BACKEND: {backend}")

@@ -13,6 +13,7 @@ variable "api_memory" { type = number }
 variable "worker_cpu" { type = number }
 variable "worker_memory" { type = number }
 variable "bucket_arn" { type = string }
+variable "bucket_name" { type = string }
 variable "database_secret_arn" { type = string }
 variable "jwt_secret_arn" { type = string }
 
@@ -94,7 +95,7 @@ locals {
   image = "${aws_ecr_repository.app.repository_url}:${var.image_tag}"
   environment = [
     { name = "OBJECT_STORAGE_BACKEND", value = "s3" },
-    { name = "S3_BUCKET", value = var.name },
+    { name = "S3_BUCKET", value = var.bucket_name },
     { name = "AWS_REGION", value = var.region },
     { name = "CORS_ORIGINS", value = "http://${aws_lb.api.dns_name}" },
   ]

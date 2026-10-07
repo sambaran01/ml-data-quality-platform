@@ -148,6 +148,7 @@ module "compute" {
   api_security_group_id = aws_security_group.api.id
   worker_security_group_id = aws_security_group.worker.id
   bucket_arn = module.storage.bucket_arn
+  bucket_name = module.storage.bucket_name
   database_secret_arn = module.database.secret_arn
   jwt_secret_arn = aws_secretsmanager_secret.jwt.arn
   image_tag = var.image_tag
