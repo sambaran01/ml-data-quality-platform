@@ -77,3 +77,13 @@ def api_client(integration_engine, tmp_path, monkeypatch):
         app.dependency_overrides.pop(get_db_session, None)
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture
+def committed_api_client(integration_engine, tmp_path, monkeypatch):
+    """Use ordinary committed request sessions for tests that seed through SQL."""
+    from app.main import app
+
+    monkeypatch.setenv("OBJECT_STORAGE_PATH", str(tmp_path / "objects"))
+    with TestClient(app) as client:
+        yield client

@@ -7,6 +7,7 @@ from app.models.entities import (
     DatasetRecord,
     DatasetVersionRecord,
     DriftRunRecord,
+    IncidentEventRecord,
     IncidentRecord,
     QualityRunRecord,
 )
@@ -18,6 +19,7 @@ __all__ = [
     "DatasetRecord",
     "DatasetVersionRecord",
     "DriftRunRecord",
+    "IncidentEventRecord",
     "IncidentRecord",
     "QualityRunRecord",
 ]

@@ -155,3 +155,9 @@
 - **Why this design:** A unique nullable active key makes deduplication atomic in PostgreSQL; terminal incidents can later release the key without losing history.
 - **Key idea:** The key is `dataset_id:contract_id:check_name`; repeat observations increment `occurrence_count` and update the latest quality-run ID.
 - **Verify:** Run `pytest backend/tests/integration/test_incident_engine.py -q` against `datagate_test`.
+
+## Slice 4.2: Incident lifecycle API
+- **What it does:** Lists and retrieves incidents, accepts valid status transitions, and records each transition as an audit event.
+- **Why this design:** A small explicit transition table rejects invalid changes; event rows preserve who changed status and why.
+- **Key idea:** `OPEN -> ACKNOWLEDGED|RESOLVED|IGNORED`; `ACKNOWLEDGED -> RESOLVED|IGNORED`; terminal states do not transition.
+- **Verify:** Run `pytest backend/tests/integration/test_incident_api.py -q` and inspect the returned `events` array.
