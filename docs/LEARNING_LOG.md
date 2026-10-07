@@ -65,3 +65,9 @@
 - **Why this design:** The existing engine clears the measured one-million-row workload in 0.609 seconds and 193.6 MiB RSS, so another execution path has no demonstrated need yet.
 - **Key idea:** A baseline for one engine can establish whether current capacity is sufficient, but cannot prove how an unmeasured alternative compares.
 - **Verify it yourself:** Rerun `python scripts/benchmark_quality.py` on the target machine and compare its latency/RSS with ADR-009's baseline.
+
+## 7.1 Terraform cloud foundation
+- **What it does:** Describes a small AWS environment with a public ALB, private app/database subnets, managed PostgreSQL, object storage, and two ECS tasks.
+- **Why this design:** Reusable modules keep network, persistence, and compute boundaries legible; an initial zero task count lets infrastructure and ECR exist before the first app image is published.
+- **Key idea:** Security groups express the intended traffic path: internet to ALB, ALB to API, and API/worker to PostgreSQL; task IAM only grants object access and secret reads.
+- **Verify it yourself:** From `infrastructure/terraform/environments/dev`, run `terraform init -backend=false`, `terraform fmt -check -recursive ../../..`, and `terraform validate` after installing Terraform locally.

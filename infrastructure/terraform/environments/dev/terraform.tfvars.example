@@ -1,0 +1,4 @@
+region = "us-east-1"
+bucket_name = "replace-with-globally-unique-datagate-bucket"
+deploy_services = false
+nat_gateway_enabled = true
