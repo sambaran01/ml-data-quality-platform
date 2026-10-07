@@ -99,6 +99,8 @@ ruff check . && ruff format --check .
 python datasets/generate.py
 dq check --data datasets/fixtures/normal.csv --contract contracts/customer_data.yaml
 python examples/ml_pipeline/run_demo.py
+python -m alembic upgrade head
+uvicorn app.main:app --app-dir backend --reload --env-file .env
 ```
 
 ## Database

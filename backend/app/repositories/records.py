@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
@@ -134,8 +134,10 @@ class QualityRunRepository:
         score: Decimal,
         reasons: Sequence[str],
         check_results: Sequence[CheckResultRecord] = (),
+        run_id: UUID | None = None,
     ) -> QualityRunRecord:
         record = QualityRunRecord(
+            id=run_id or uuid4(),
             dataset_version_id=dataset_version_id,
             contract_id=contract_id,
             decision=decision,

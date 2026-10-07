@@ -107,3 +107,9 @@
 - **Why this design:** Contract parsing is reused from the pure quality library; persistence adds a stored version without changing the source contract format.
 - **Key idea:** The content hash is over the exact UTF-8 source, so formatting changes deliberately produce a different revision hash.
 - **Verify:** POST YAML to `/contracts`, then GET `/contracts/{name}` or `/contracts/{name}/versions/{version}`.
+
+## Slice 2.6: Persisted quality gate
+- **What it does:** Evaluates an uploaded dataset version and persists the decision and every check result.
+- **Why this design:** The service reads object bytes through `ObjectStorage`, then invokes the pure dataframe quality engine; one database transaction stores the run and evidence together.
+- **Key idea:** Gate scoring remains `sum(weight * status credit)`; the saved run ID is the same ID returned by the gate response.
+- **Verify:** POST a dataset version and contract name to `/pipeline/quality-gate`, then GET `/quality-runs/{run_id}`.

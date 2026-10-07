@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 2, task 2.5 complete
+- **Current slice / task:** Slice 2, task 2.6 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -24,14 +24,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 2.3 ObjectStorage protocol and path-safe LocalStorage adapter
 - 2.4 Dataset registration, listing, lookup, deletion, and CSV version upload API
 - 2.5 YAML contract creation and versioned read endpoints
+- 2.6 Stored-data quality gate, persisted check evidence, and quality-run query endpoints
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 2.6 Quality-run and quality-gate endpoints
-2. 3.1 Hand-implemented numeric PSI
-3. 3.2 KS with effect-size handling
+1. 3.1 Hand-implemented numeric PSI
+2. 3.2 KS with effect-size handling
+3. 3.3 Categorical comparison and Jensen-Shannon divergence
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -52,6 +53,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 
 ## Known bugs / TODOs
 - `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.
+- FastAPI's Starlette TestClient emits an upstream httpx deprecation warning; tests still pass.
 - Slice 0 health test passed as part of the full pytest run; Docker Compose startup was not exercised.
 
 ## Open questions
