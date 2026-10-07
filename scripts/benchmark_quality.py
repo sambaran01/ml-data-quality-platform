@@ -65,7 +65,7 @@ columns:
     return parse_contract_yaml(source).spec
 
 
-def run_one_size(rows: int, seed: int) -> dict[str, float | int | str]:
+def run_one_size(rows: int, seed: int) -> dict[str, object]:
     """Measure the quality engine's latency and process RSS on one isolated input."""
     frame = build_frame(rows, seed)
     contract = load_benchmark_contract(rows)
@@ -91,7 +91,7 @@ def run_one_size(rows: int, seed: int) -> dict[str, float | int | str]:
         stop.set()
         sampler.join()
         peak_rss[0] = max(peak_rss[0], process.memory_info().rss)
-    check_durations = {}
+    check_durations: dict[str, float] = {}
     for check in DEFAULT_CHECKS:
         check_started = time.perf_counter()
         check.run(frame, contract, config)
@@ -105,6 +105,7 @@ def run_one_size(rows: int, seed: int) -> dict[str, float | int | str]:
         "decision": gate.decision,
         "check_count": len(results),
         "slowest_check": slowest_check,
+        "check_seconds": check_durations,
     }
 
 
@@ -116,8 +117,9 @@ def markdown_table(results: list[dict[str, float | int | str]]) -> str:
     ]
     for item in results:
         lines.append(
-            f"| {item['rows']:,} | {item['latency_seconds']:.3f} | "
-            f"{item['rows_per_second']:,.0f} | {item['peak_rss_mib']:.1f} | "
+            f"| {item['rows']:,} | {item['latency_seconds']['median']:.3f} | "
+            f"{item['rows_per_second']['median']:,.0f} | "
+            f"{item['peak_rss_mib']['median']:.1f} | "
             f"{item['decision']} | {item['slowest_check']} |"
         )
     return "\n".join(lines)
@@ -129,36 +131,83 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--output", type=Path, help="write a Markdown table to this path")
     parser.add_argument("--single-size", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--warmups", type=int, default=1)
     args = parser.parse_args()
     if args.single_size is not None:
         print(json.dumps(run_one_size(args.single_size, args.seed)))
         return 0
 
+    if args.repeats < 1 or args.warmups < 0:
+        parser.error("--repeats must be positive and --warmups cannot be negative")
+
     results = []
     for rows in args.sizes:
-        completed = subprocess.run(
-            [
-                sys.executable,
-                str(Path(__file__).resolve()),
-                "--single-size",
-                str(rows),
-                "--seed",
-                str(args.seed),
-            ],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        result = json.loads(completed.stdout)
+        samples = []
+        for sample_index in range(args.warmups + args.repeats):
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(__file__).resolve()),
+                    "--single-size",
+                    str(rows),
+                    "--seed",
+                    str(args.seed),
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            sample = json.loads(completed.stdout)
+            if sample_index >= args.warmups:
+                samples.append(sample)
+        result = summarize_samples(rows, samples)
         results.append(result)
-        print(f"Completed {rows:,} rows: {result['latency_seconds']:.3f}s")
+        print(
+            f"Completed {rows:,} rows: "
+            f"median {result['latency_seconds']['median']:.3f}s "
+            f"over {args.repeats} measured runs"
+        )
 
     table = markdown_table(results)
     print(f"\n{table}")
     if args.output:
         args.output.write_text(table + "\n", encoding="utf-8")
+    print(json.dumps(results, indent=2))
     return 0
+
+
+def summarize_samples(rows: int, samples: list[dict[str, object]]) -> dict[str, object]:
+    """Summarize each raw repeat without dropping the individual samples."""
+
+    def stats(values: list[float]) -> dict[str, float]:
+        ordered = sorted(values)
+        middle = len(ordered) // 2
+        median = (
+            ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+        )
+        return {"median": median, "min": ordered[0], "max": ordered[-1]}
+
+    latency = stats([float(sample["latency_seconds"]) for sample in samples])
+    check_names = samples[0]["check_seconds"].keys()
+    check_stats = {
+        name: stats([float(sample["check_seconds"][name]) for sample in samples])
+        for name in check_names
+    }
+    return {
+        "rows": rows,
+        "latency_seconds": latency,
+        "rows_per_second": stats(
+            [float(sample["rows"]) / float(sample["latency_seconds"]) for sample in samples]
+        ),
+        "peak_rss_mib": stats([float(sample["peak_rss_mib"]) for sample in samples]),
+        "check_seconds": check_stats,
+        "decision": samples[-1]["decision"],
+        "check_count": samples[-1]["check_count"],
+        "slowest_check": max(check_stats, key=lambda name: check_stats[name]["median"]),
+        "samples": samples,
+    }
 
 
 if __name__ == "__main__":

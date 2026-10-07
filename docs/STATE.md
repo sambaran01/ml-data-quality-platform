@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 7.4 complete
+- **Current slice / task:** README measurements and rewrite complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -45,14 +45,16 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 6.4 JWT login, role-protected mutations, admin/role bootstrap script, and user migration
 - Slice 6.5 Reproducible 10K/100K/1M quality-engine benchmark with throughput, latency, RSS, and bottleneck results
 - Slice 6.6 ADR-009 defers Polars and DuckDB based only on measured 6.5 results
+- README performance suite records five measured runs after one discarded warmup for sections A through F, plus fixture, drift, model, and test collection results
+- README rewritten with the measured summary, reproducible commands, project guide, limitations, and a passing prose rules checker
 
 ## In progress
 - Slice 7 cloud foundation
 
 ## Next 3 tasks
-1. Owner review of AWS role policies before first deploy
-2. Install Terraform locally and validate/plan with non-mutating checks
-3. Cloud deployment walkthrough after owner review
+1. Install the declared `pytest-cov` development dependency and record coverage on the same test suite
+2. Capture dashboard and Grafana screenshots when the local container environment is available
+3. Owner review of AWS role policies before any deployment
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -75,6 +77,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - PyJWT: short-lived signed bearer tokens for Admin, Engineer, and Viewer route authorization
 - psutil (dev only): cross-platform process RSS sampling in the runnable quality-engine benchmark
 - Evidently (dev only): independent data-drift cross-check in tests
+- pytest-cov (dev only): coverage reporting for the README quality report; declared but not installed in this environment
 - React, React DOM, React Router, TypeScript, Vite, Tailwind CSS, and Recharts: typed dashboard, navigation, and quality/drift visualizations
 - Lucide React: consistent accessible interface icons
 - boto3: AWS SDK used by the S3-backed ObjectStorage adapter (added in task 7.1)
@@ -84,10 +87,11 @@ Updated by the agent at the end of every task. Keep it short and current.
 - FastAPI's Starlette TestClient emits an upstream httpx deprecation warning; tests still pass.
 - Slice 6.1 Compose smoke test and Slice 6.2 monitoring-profile scrape/dashboard checks passed. Docker volumes remain for subsequent local use; all containers were stopped with `docker compose --profile monitoring down`.
 - JWT roles are carried in 30-minute signed tokens; a role or active-state change takes effect for new logins, while existing tokens expire within 30 minutes.
-- The pandas quality engine processed the 1M-row benchmark in 0.609 seconds at 193.6 MiB peak RSS; duplicate-row detection was the slowest check at 1M.
-- ADR-009 defers Polars/DuckDB: pandas completed the 1M-row benchmark in 0.609 seconds at 193.6 MiB peak RSS; candidate engines were not separately benchmarked.
-- Terraform CLI is not installed in this environment, so `terraform fmt` and `terraform init -backend=false && terraform validate` could not be run for task 7.1.
-- Pytest needs `--basetemp=.pytest-tmp` because the default Windows temp path is outside the writable workspace. Targeted storage tests pass (15); full `pytest -q` stalls without output for more than 60 seconds in this execution environment and was interrupted.
+- The latest pandas quality run processed 1M rows in a median 1.1456 seconds at 195.7 MiB peak RSS; duplicate detection was the slowest check at 100K and 1M.
+- ADR-009 defers Polars and DuckDB. Candidate engines were not separately benchmarked.
+- Full pytest passes with `--basetemp=.pytest-tmp`; coverage remains unmeasured until pytest-cov is installed.
+- The current environment cannot access the Docker Desktop pipe, so Docker measurements and screenshots were not captured.
+- Terraform validation was completed in the preceding infrastructure task; no Terraform apply has been run.
 - Slice 7.3 uses OIDC with separate ECR-push and protected-environment deploy roles; required GitHub variables and trust claims are documented in `docs/cloud-deploy.md`.
 - Slice 7.4 adds an explicit confirmation teardown script and us-east-1 monthly estimate (~$95-$110); this exceeds the recorded $50 monthly budget, so this architecture is for brief demos only.
 

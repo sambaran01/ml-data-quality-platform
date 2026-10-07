@@ -56,6 +56,14 @@ The overview, dataset detail, incident history, and contract source can all be o
 ## Container stack
 
 With Docker Desktop running, `docker compose up --build` starts the isolated Postgres, migration job, API, worker, and frontend. The container database does not publish host port 5432 and does not read the host `.env` database URLs. Bootstrap an admin with `docker compose exec api python scripts/create_admin.py demo-admin`, then sign in at `http://localhost:5173`. To load data, pass the same account credentials to `docker compose exec -e DATAGATE_USERNAME=demo-admin -e DATAGATE_PASSWORD=... api python examples/dashboard/seed_demo.py`. Stop the stack with `docker compose down`. Add `--profile monitoring` to include Prometheus and Grafana.
+
+## Reproducible benchmark
+
+Run the full benchmark from an activated environment with native PostgreSQL available. The harness writes raw measurements to `docs/benchmarks/results.json` and restricts its API and worker database work to `datagate_test`:
+
+```powershell
+python benchmarks/run_all.py
+```
 # AWS Dev Infrastructure
 
 The Terraform stack is in `infrastructure/terraform/environments/dev`. It creates a VPC, ALB, private PostgreSQL, S3 object bucket, ECR repository, ECS/Fargate API and worker, IAM roles, and two Secrets Manager secrets. It defaults to zero ECS tasks until a published image is ready. A single NAT gateway keeps the tasks private but is a significant fixed cost. The stack is for short-lived demos, not an always-on $50/month deployment.

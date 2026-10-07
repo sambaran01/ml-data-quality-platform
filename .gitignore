@@ -3,6 +3,8 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.pytest-tmp/
+.benchmarks-tmp/
 backend/tests/.pytest_tmp/
 .ruff_cache/
 .env

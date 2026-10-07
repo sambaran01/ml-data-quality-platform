@@ -89,3 +89,9 @@
 - **Why this design:** The S3 data bucket requires an explicit destructive flag at teardown, while the remote state bucket stays outside the stack so Terraform can record that destruction.
 - **Key idea:** Hourly fixed costs dominate tiny dev stacks: NAT is `$0.045 x 730 = $32.85` before its public IPv4 address and per-GB processing, and the ALB also bills while idle.
 - **Verify it yourself:** Review the estimate and AWS Pricing Calculator, then use `scripts/terraform_destroy.ps1` only after confirming the selected AWS profile and typing `datagate-dev`.
+
+## Measured performance and README
+- **What it does:** Records repeated quality, loading, drift, API, and worker measurements beside the project guide.
+- **Why this design:** Raw samples and one command make the reported medians checkable on another machine; cloud costs and unavailable coverage remain explicitly unmeasured.
+- **Key idea:** Throughput is `rows / elapsed time`; PSI is `Σ (current share − reference share) ln(current share / reference share)`.
+- **Verify it yourself:** Run `python benchmarks/run_all.py`, then `python scripts/check_readme.py`.
