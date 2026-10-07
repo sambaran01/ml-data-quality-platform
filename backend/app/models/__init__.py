@@ -9,6 +9,7 @@ from app.models.entities import (
     DriftRunRecord,
     IncidentEventRecord,
     IncidentRecord,
+    OutboxEventRecord,
     QualityRunRecord,
 )
 
@@ -21,5 +22,6 @@ __all__ = [
     "DriftRunRecord",
     "IncidentEventRecord",
     "IncidentRecord",
+    "OutboxEventRecord",
     "QualityRunRecord",
 ]

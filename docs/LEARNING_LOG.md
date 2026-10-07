@@ -161,3 +161,9 @@
 - **Why this design:** A small explicit transition table rejects invalid changes; event rows preserve who changed status and why.
 - **Key idea:** `OPEN -> ACKNOWLEDGED|RESOLVED|IGNORED`; `ACKNOWLEDGED -> RESOLVED|IGNORED`; terminal states do not transition.
 - **Verify:** Run `pytest backend/tests/integration/test_incident_api.py -q` and inspect the returned `events` array.
+
+## Slice 4.3: Transactional outbox
+- **What it does:** Writes failed quality-run events to Postgres in the same transaction as the run and check evidence.
+- **Why this design:** The API never tries to send a message before committing; the worker can recover pending rows after a process restart.
+- **Key idea:** `quality_runs`, checks, and `outbox_events` are staged on one session, so a rollback removes all three and a commit exposes all three.
+- **Verify:** Run `pytest backend/tests/integration/test_outbox_queue.py -q` and inspect the blocked-run branch in the quality-gate route.

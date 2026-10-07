@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.adapters.storage import ObjectStorage
 from app.api.dependencies import get_db_session, get_object_storage
 from app.drift.reference import select_reference_version
+from app.events.queue import PostgresOutboxQueue
 from app.models import QualityRunRecord
 from app.quality.scoring import GateResult
 from app.repositories.records import (
@@ -88,6 +89,12 @@ def run_quality_gate(
                 check_results=persistable_check_results(results, config),
                 run_id=UUID(gate.run_id),
             )
+            if record.decision == "BLOCK":
+                PostgresOutboxQueue(session).enqueue(
+                    "quality_run.failed",
+                    {"quality_run_id": str(record.id)},
+                    f"quality-run:{record.id}:failed",
+                )
             if reference_version is not None and drift_assessment is not None:
                 DriftRunRepository(session).add(
                     reference_version_id=reference_version.id,

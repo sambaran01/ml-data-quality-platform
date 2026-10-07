@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 4, task 4.2 complete
+- **Current slice / task:** Slice 4, task 4.3 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -33,14 +33,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 3.6 Evidently development cross-check and stable-versus-shifted drift demo
 - 4.1 Incident model and repeated-failure deduplication engine
 - 4.2 Incident list/detail API, audited lifecycle events, and transition validation
+- 4.3 Transactional PostgreSQL outbox and `MessageQueue` interface
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 4.3 Outbox table and Postgres queue
-2. 4.4 Worker retries and dead-letter handling
-3. 4.5 Idempotency keys
+1. 4.4 Worker retries and dead-letter handling
+2. 4.5 Idempotency keys
+3. 4.6 Log and Slack notifiers
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
