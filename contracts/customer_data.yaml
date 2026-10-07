@@ -1,0 +1,27 @@
+name: customer_data
+version: 1
+min_rows: 100
+max_rows: 100000
+allow_duplicates: false
+columns:
+  age:
+    type: integer
+    nullable: false
+    minimum: 18
+    maximum: 80
+  income:
+    type: number
+    nullable: true
+    minimum: 0
+    maximum: 1000000
+    max_missing_pct: 5
+  country:
+    type: string
+    nullable: false
+    allowed_values: [US, UK, IN]
+    regex: "^[A-Z]{2}$"
+  target:
+    type: integer
+    nullable: false
+    minimum: 0
+    maximum: 1
