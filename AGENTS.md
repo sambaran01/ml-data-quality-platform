@@ -96,6 +96,9 @@ Update this section as tooling is created.
 pytest -q                     # all tests
 pytest backend/tests/unit -q  # fast tests
 ruff check . && ruff format --check .
+python datasets/generate.py
+dq check --data datasets/fixtures/normal.csv --contract contracts/customer_data.yaml
+python examples/ml_pipeline/run_demo.py
 docker compose up -d db       # local Postgres
 ```
 

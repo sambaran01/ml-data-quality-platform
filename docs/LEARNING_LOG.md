@@ -23,3 +23,57 @@
 - **Why this design:** GitHub-hosted Actions avoids local runner setup; `act` remains an optional local check.
 - **Key idea:** CI installs the same editable package and dev extras documented for local work.
 - **Verify:** `ruff check .` and `pytest -q`.
+
+## Slice 1.1: Deterministic fixtures
+- **What it does:** Generates seven customer CSVs with one seeded random generator.
+- **Why this design:** Building each defect from the same healthy sample keeps comparisons understandable.
+- **Key idea:** A fixed seed makes pseudo-random samples repeatable; missing rate is null count divided by row count.
+- **Verify:** Run `python datasets/generate.py` twice and compare the output files.
+
+## Slice 1.2: Dataset profiles
+- **What it does:** Summarizes numeric, categorical, and dataset-level properties in validated models.
+- **Why this design:** Hand-computed summary statistics stay explainable; an opaque profiler library was unnecessary.
+- **Key idea:** Missing percent is `missing_count / row_count * 100`; standard deviation uses the sample denominator `n - 1`.
+- **Verify:** Run `pytest backend/tests/unit/test_profiles.py -q`.
+
+## Slice 1.3: YAML contracts
+- **What it does:** Validates contract fields and returns a SHA-256 for the exact YAML source.
+- **Why this design:** Safe YAML parsing plus strict Pydantic models reject unsupported or malformed rules clearly.
+- **Key idea:** SHA-256 identifies the precise contract text, including formatting, for version traceability.
+- **Verify:** Run `pytest backend/tests/unit/test_contracts.py -q`.
+
+## Slice 1.4: Schema and type checks
+- **What it does:** Compares dataframe columns and observed value types with contract rules.
+- **Why this design:** A small protocol lets checks be tested independently and composed by the engine.
+- **Key idea:** Integer columns allow nulls but require every present numeric value to have zero fractional part.
+- **Verify:** Run `pytest backend/tests/unit/test_schema_checks.py -q`.
+
+## Slice 1.5: Missing and range checks
+- **What it does:** Measures missing rates and counts values outside declared bounds.
+- **Why this design:** Contract limits describe what is acceptable; config sets when a failure becomes critical.
+- **Key idea:** Missing percentage is `100 * null_count / rows`; range checks count values below min and above max.
+- **Verify:** Run `pytest backend/tests/unit/test_numeric_checks.py -q`.
+
+## Slice 1.6: Categorical and dataset checks
+- **What it does:** Checks allowed values, regex rules, whole-row duplicates, declared uniqueness, and row count.
+- **Why this design:** Each check reports the affected columns and evidence instead of collapsing failures to a boolean.
+- **Key idea:** Duplicate-row counts and per-column uniqueness answer different questions; rows with missing fields are excluded from exact-duplicate evidence.
+- **Verify:** Run `pytest backend/tests/unit/test_dataset_checks.py -q`.
+
+## Slice 1.7: Weighted scoring
+- **What it does:** Converts check outcomes to a score and PASS/WARN/BLOCK with a reason per check.
+- **Why this design:** Configured weights make the score auditable and tunable without editing statistical code.
+- **Key idea:** Score is `sum(weight * credit)`, where PASS earns 1, WARN earns configured credit, and FAIL earns 0.
+- **Verify:** Run `pytest backend/tests/unit/test_scoring.py -q`.
+
+## Slice 1.8: CLI gate
+- **What it does:** Loads CSV and YAML inputs, runs checks, and prints the gate report.
+- **Why this design:** File access and presentation stay in the CLI wrapper; the quality engine remains in-memory and pure.
+- **Key idea:** Exit code 2 marks BLOCK, while PASS and WARN return 0 for pipeline integration.
+- **Verify:** Run `dq check --data datasets/fixtures/corrupted.csv --contract contracts/customer_data.yaml`.
+
+## Slice 1.9: Model demo
+- **What it does:** Compares healthy and corrupted training on a clean holdout, then gates corrupted input.
+- **Why this design:** A fixed train/test split and seed make the degradation example repeatable.
+- **Key idea:** The protected training path fits only after the gate decision and stops on BLOCK.
+- **Verify:** Run `python examples/ml_pipeline/run_demo.py`.

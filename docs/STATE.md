@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 0 implementation complete; pytest/Ruff verification pending
+- **Current slice / task:** Slice 1 complete; unit/e2e tests, Ruff, and demo verified
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -11,18 +11,22 @@ Updated by the agent at the end of every task. Keep it short and current.
 - AWS budget: `50$`
 
 ## Completed
-- 0.1 Repo skeleton, Python packaging, dev dependencies, Ruff and pytest configuration
-- 0.2 FastAPI `/health` endpoint and HTTPX test
-- 0.3 Postgres Compose service and `.env.example`
-- 0.4 GitHub Actions Ruff and pytest workflow
+- 0.1-0.4 Foundation implementation
+- 1.1 Seeded data fixture generator for all seven scenarios
+- 1.2 Structured numeric, categorical, and dataset profiles
+- 1.3 YAML contract validation and source hash
+- 1.4-1.6 Schema, type, null, range, categorical, duplicate, uniqueness, and row-count checks
+- 1.7 Configured weighted scoring with per-check explanations
+- 1.8 `dq check` CLI and gate exit codes
+- 1.9 Healthy-versus-corrupted sklearn demo
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. Install dev extras and verify Slice 0 with pytest and Ruff
-2. Owner confirms Slice 0
-3. 1.1 Deterministic fixture generator
+1. Regenerate pinned `requirements.txt` from `pyproject.toml`
+2. Owner confirms Slice 1
+3. 2.1 SQLAlchemy models and Alembic migration
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -32,9 +36,14 @@ Updated by the agent at the end of every task. Keep it short and current.
 - FastAPI and Uvicorn: API foundation and local serving
 - pytest and HTTPX: endpoint tests without a running server
 - Ruff: linting and formatting checks in local work and CI
+- NumPy and pandas: deterministic fixtures, CSV handling, and dataset profiling
+- Pydantic: validated structured profile, contract, check, and gate results
+- PyYAML: safe YAML contract and scoring configuration parsing
+- scikit-learn: reproducible model degradation demo
 
 ## Known bugs / TODOs
-- Local `.venv` currently has no pytest or Ruff; install project dev extras before running those checks.
+- `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.
+- Slice 0 health test passed as part of the full pytest run; Docker Compose startup was not exercised.
 
 ## Open questions
 (none)
