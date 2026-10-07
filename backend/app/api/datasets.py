@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.adapters.storage import ObjectStorage
 from app.api.dependencies import get_db_session, get_object_storage
+from app.auth import require_roles
 from app.models import DatasetRecord, DatasetVersionRecord, DriftRunRecord
 from app.repositories.records import DatasetRepository, DatasetVersionRepository
 from app.schemas.datasets import DatasetCreate, DatasetRead, DatasetVersionRead
@@ -42,7 +43,9 @@ def list_dataset_drift_runs(
 
 @router.post("", response_model=DatasetRead, status_code=status.HTTP_201_CREATED)
 def register_dataset(
-    payload: DatasetCreate, session: Session = Depends(get_db_session)
+    payload: DatasetCreate,
+    session: Session = Depends(get_db_session),
+    _user=Depends(require_roles("Admin", "Engineer")),
 ) -> DatasetRecord:
     """Create the stable identity to which immutable uploaded versions belong."""
     try:
@@ -78,6 +81,7 @@ def delete_dataset(
     dataset_id: UUID,
     session: Session = Depends(get_db_session),
     storage: ObjectStorage = Depends(get_object_storage),
+    _user=Depends(require_roles("Admin", "Engineer")),
 ) -> Response:
     """Delete a dataset and its stored files, unless a quality run references it."""
     try:
@@ -106,6 +110,7 @@ async def upload_dataset_version(
     request: Request,
     session: Session = Depends(get_db_session),
     storage: ObjectStorage = Depends(get_object_storage),
+    _user=Depends(require_roles("Admin", "Engineer")),
 ) -> DatasetVersionRead:
     """Validate, hash, store, and record a CSV body as a new immutable version."""
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db_session
+from app.auth import require_roles
 from app.incidents.lifecycle import (
     InvalidIncidentTransition,
     get_incident,
@@ -43,6 +44,7 @@ def change_incident_status(
     incident_id: UUID,
     payload: IncidentTransitionRequest,
     session: Session = Depends(get_db_session),
+    _user=Depends(require_roles("Admin", "Engineer")),
 ) -> IncidentRead:
     """Apply one valid lifecycle transition and append its audit event."""
     try:

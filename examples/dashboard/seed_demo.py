@@ -10,6 +10,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_URL = os.getenv("DATAGATE_API_URL", "http://localhost:8000").rstrip("/")
+TOKEN = ""
 CONTRACT_TEMPLATE = """name: {contract_name}
 version: 1
 min_rows: 100
@@ -42,7 +43,10 @@ def request(path: str, body: dict | bytes | None = None, content_type: str = "ap
     request_object = Request(
         f"{BASE_URL}{path}",
         data=payload,
-        headers={"Content-Type": content_type} if payload is not None else {},
+        headers={
+            **({"Content-Type": content_type} if payload is not None else {}),
+            **({"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}),
+        },
         method="POST" if payload is not None else "GET",
     )
     try:
@@ -52,7 +56,19 @@ def request(path: str, body: dict | bytes | None = None, content_type: str = "ap
         raise RuntimeError(f"API request {path} failed: {error}") from error
 
 
+def login() -> None:
+    """Authenticate the configured demo operator before using protected writes."""
+    global TOKEN
+    username = os.getenv("DATAGATE_USERNAME")
+    password = os.getenv("DATAGATE_PASSWORD")
+    if not username or not password:
+        raise RuntimeError("Set DATAGATE_USERNAME and DATAGATE_PASSWORD before seeding")
+    response = request("/auth/login", {"username": username, "password": password})
+    TOKEN = response["access_token"]
+
+
 def main() -> int:
+    login()
     suffix = uuid4().hex[:8]
     contract_name = f"customer_data_demo_{suffix}"
     dataset = request(

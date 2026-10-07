@@ -1,4 +1,13 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+const TOKEN_KEY = "datagate.access_token";
+
+export function getAccessToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function clearAccessToken(): void {
+  localStorage.removeItem(TOKEN_KEY);
+}
 
 export interface DatasetVersion {
   id: string;
@@ -125,9 +134,14 @@ export interface ScorePoint {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAccessToken();
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
-    headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers },
+    headers: {
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init?.headers,
+    },
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => null) as { detail?: string } | null;
@@ -138,6 +152,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  login: async (username: string, password: string) => {
+    const result = await request<{ access_token: string; token_type: string; role: string }>(
+      "/auth/login", { method: "POST", body: JSON.stringify({ username, password }) },
+    );
+    localStorage.setItem(TOKEN_KEY, result.access_token);
+    return result;
+  },
   summary: () => request<DashboardSummary>("/dashboard/summary"),
   datasets: () => request<Dataset[]>("/datasets"),
   dataset: (id: string) => request<Dataset>(`/datasets/${id}`),

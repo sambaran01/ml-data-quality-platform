@@ -13,6 +13,7 @@ from app.models.entities import (
     OutboxEventRecord,
     ProcessedEventRecord,
     QualityRunRecord,
+    UserRecord,
 )
 
 __all__ = [
@@ -28,4 +29,5 @@ __all__ = [
     "OutboxEventRecord",
     "ProcessedEventRecord",
     "QualityRunRecord",
+    "UserRecord",
 ]

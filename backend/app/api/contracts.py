@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db_session
+from app.auth import require_roles
 from app.models import ContractRecord
 from app.quality.contracts import ContractError, parse_contract_yaml
 from app.repositories.records import ContractRepository
@@ -22,7 +23,9 @@ def _contract_response(record: ContractRecord) -> ContractRead:
 
 @router.post("", response_model=ContractRead, status_code=status.HTTP_201_CREATED)
 async def create_contract(
-    request: Request, session: Session = Depends(get_db_session)
+    request: Request,
+    session: Session = Depends(get_db_session),
+    _user=Depends(require_roles("Admin")),
 ) -> ContractRead:
     """Validate and persist the exact YAML source as a new named contract version."""
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()

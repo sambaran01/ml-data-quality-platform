@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
+from app.api.auth import router as auth_router
 from app.api.contracts import router as contracts_router
 from app.api.dashboard import router as dashboard_router
 from app.api.datasets import router as datasets_router
@@ -67,6 +68,7 @@ async def collect_http_metrics(request: Request, call_next):
 
 
 app.include_router(dashboard_router)
+app.include_router(auth_router)
 app.include_router(datasets_router)
 app.include_router(contracts_router)
 app.include_router(quality_runs_router)

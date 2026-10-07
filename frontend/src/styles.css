@@ -27,6 +27,13 @@ button:focus-visible, a:focus-visible { @apply outline outline-2 outline-offset-
 .nav-item.active { background: #e9f5f0; color: #087a58; font-weight: 650; }
 .sidebar-footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 12px 9px 3px; color: #75847f; font-size: 11px; }
 .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #25a579; }
+.login-screen { display: grid; min-height: 100vh; place-items: center; background: #f5f7f6; padding: 24px; }
+.login-form { display: grid; width: min(100%, 360px); gap: 16px; border: 1px solid #e0e7e4; border-radius: 6px; background: #fff; padding: 28px; }
+.login-form h1 { margin-bottom: 0; font-size: 20px; }
+.login-form label { display: grid; gap: 6px; color: #566661; font-size: 12px; }
+.login-form input { width: 100%; min-height: 38px; border: 1px solid #cfd9d5; border-radius: 4px; padding: 0 10px; color: #1b2927; }
+.login-form button { min-height: 38px; border: 0; border-radius: 4px; background: #087a58; color: #fff; cursor: pointer; }
+.form-error { margin: 0; color: #b54d40; font-size: 12px; }
 .main-area { min-height: 100vh; margin-left: 232px; }
 .topbar { display: flex; height: 58px; align-items: center; justify-content: space-between; border-bottom: 1px solid #e0e7e4; background: #fff; padding: 0 30px; color: #667672; font-size: 12px; }
 .topbar-status { display: flex; align-items: center; gap: 8px; color: #84928e; font-size: 9px; font-weight: 700; }

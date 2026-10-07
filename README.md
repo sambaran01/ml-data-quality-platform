@@ -13,7 +13,7 @@ python -m alembic upgrade head
 uvicorn app.main:app --app-dir backend --reload --env-file .env
 ```
 
-Visit `http://127.0.0.1:8000/health`. Integration tests are restricted to `datagate_test`.
+Visit `http://127.0.0.1:8000/health`. Integration tests are restricted to `datagate_test`. Set a random 32+ character `JWT_SECRET_KEY` in `.env`, run `python -m alembic upgrade head`, then bootstrap an admin with `python scripts/create_admin.py demo-admin`. The frontend login screen and protected demo seeder use that account; set `DATAGATE_USERNAME` and `DATAGATE_PASSWORD` before running the seeder. Create additional roles with `python scripts/create_admin.py analyst --role Viewer` (the command prompts securely for the password).
 
 Run the outbox worker in a second terminal with `python -m app.workers.worker`; it polls for failed quality-run events, creates incidents, retries transient failures, and dead-letters exhausted events.
 

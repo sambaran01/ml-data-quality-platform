@@ -47,3 +47,9 @@
 - **Why this design:** Context variables keep identifiers scoped to concurrent requests without threading them through every function signature; hosts can still install their own logging handlers.
 - **Key idea:** A correlation ID joins records across a request or event path; request IDs are validated UUIDs, while run IDs come from persisted gate results or the outbox payload.
 - **Verify it yourself:** Call `/health` with `X-Request-ID`, inspect the echoed response header, and parse the JSON request log for that identifier.
+
+## 6.4 JWT authentication and roles
+- **What it does:** Stores salted scrypt password hashes, issues 30-minute JWTs at login, and gates write routes by Admin, Engineer, or Viewer role.
+- **Why this design:** Short-lived signed claims avoid opening a second database transaction during authorization; a database-backed token denylist was deferred as unnecessary for this local single-user demo.
+- **Key idea:** The server verifies HS256 signature, expiry, subject UUID, and role before matching the role against the route policy; password checks use constant-time digest comparison.
+- **Verify it yourself:** Create an Admin with `python scripts/create_admin.py admin`, sign in through `/auth/login`, then try a dataset write as Viewer and Engineer.

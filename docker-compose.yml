@@ -24,6 +24,7 @@ services:
       DATABASE_URL: postgresql+psycopg://datagate:${COMPOSE_DB_PASSWORD:-datagate_dev}@db:5432/datagate
       OBJECT_STORAGE_PATH: /app/local_data/objects
       SLACK_WEBHOOK_URL: ""
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-compose-local-secret-change-this-before-deploying-123456}
     depends_on:
       db:
         condition: service_healthy

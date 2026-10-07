@@ -21,6 +21,7 @@ RUN groupadd --system --gid 10001 datagate \
 COPY --from=builder /install /usr/local
 COPY --chown=datagate:datagate backend ./backend
 COPY --chown=datagate:datagate examples/dashboard ./examples/dashboard
+COPY --chown=datagate:datagate scripts ./scripts
 COPY --chown=datagate:datagate datasets/fixtures ./datasets/fixtures
 COPY --chown=datagate:datagate config ./config
 COPY --chown=datagate:datagate alembic.ini ./alembic.ini

@@ -29,15 +29,16 @@ With both processes running, execute `python examples/incidents/run_demo.py`. It
 
 ## Dashboard demo: healthy, corrupted, fixed
 
-Apply migrations, then run the API and worker in separate PowerShell terminals from the repository root:
+Set a 32-character `JWT_SECRET_KEY` in `.env`, apply migrations, create an operator account, then run the API and worker in separate PowerShell terminals from the repository root:
 
 ```powershell
 python -m alembic upgrade head
+python scripts/create_admin.py demo-admin
 uvicorn app.main:app --app-dir backend --reload --env-file .env
 python -m app.workers.worker
 ```
 
-Load the three customer-data versions from a third terminal. The seeder registers its own dataset and versioned contract, submits `normal.csv`, `corrupted.csv`, then `normal.csv` again as v1/v2/v3. It waits for the worker to persist incidents from the BLOCK, then resolves them with an audited v3 transition.
+Load the three customer-data versions from a third terminal. Set `DATAGATE_USERNAME` and `DATAGATE_PASSWORD` to the operator account credentials before running the seeder. It logs in, registers its own dataset and versioned contract, submits `normal.csv`, `corrupted.csv`, then `normal.csv` again as v1/v2/v3. It waits for the worker to persist incidents from the BLOCK, then resolves them with an audited v3 transition.
 
 ```powershell
 python examples/dashboard/seed_demo.py
@@ -54,4 +55,4 @@ The overview, dataset detail, incident history, and contract source can all be o
 
 ## Container stack
 
-With Docker Desktop running, `docker compose up --build` starts the isolated Postgres, migration job, API, worker, and frontend. The container database does not publish host port 5432 and does not read the host `.env` database URLs. Open `http://localhost:5173`; API health is at `http://localhost:8000/health`. Load data into the container database with `docker compose exec api python examples/dashboard/seed_demo.py`, then stop the stack with `docker compose down`. Add `--profile monitoring` to include Prometheus and Grafana.
+With Docker Desktop running, `docker compose up --build` starts the isolated Postgres, migration job, API, worker, and frontend. The container database does not publish host port 5432 and does not read the host `.env` database URLs. Bootstrap an admin with `docker compose exec api python scripts/create_admin.py demo-admin`, then sign in at `http://localhost:5173`. To load data, pass the same account credentials to `docker compose exec -e DATAGATE_USERNAME=demo-admin -e DATAGATE_PASSWORD=... api python examples/dashboard/seed_demo.py`. Stop the stack with `docker compose down`. Add `--profile monitoring` to include Prometheus and Grafana.

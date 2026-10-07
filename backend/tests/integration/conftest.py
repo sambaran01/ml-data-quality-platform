@@ -1,10 +1,13 @@
 import os
 from pathlib import Path
 from urllib.parse import urlparse
+from uuid import uuid4
 
 import pytest
 from alembic import command
 from alembic.config import Config
+from app.auth import create_access_token
+from app.models import UserRecord
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -58,8 +61,14 @@ def api_client(integration_engine, tmp_path, monkeypatch):
     from app.main import app
 
     monkeypatch.setenv("OBJECT_STORAGE_PATH", str(tmp_path / "objects"))
+    monkeypatch.setenv("JWT_SECRET_KEY", "integration-tests-use-a-local-only-secret-key")
     connection = integration_engine.connect()
     transaction = connection.begin()
+    auth_session = Session(bind=connection, expire_on_commit=False)
+    admin = UserRecord(username=f"test-admin-{uuid4()}", password_hash="unused", role="Admin")
+    auth_session.add(admin)
+    auth_session.flush()
+    token = create_access_token(admin)
 
     def override_session():
         with Session(
@@ -71,10 +80,11 @@ def api_client(integration_engine, tmp_path, monkeypatch):
 
     app.dependency_overrides[get_db_session] = override_session
     try:
-        with TestClient(app) as client:
+        with TestClient(app, headers={"Authorization": f"Bearer {token}"}) as client:
             yield client
     finally:
         app.dependency_overrides.pop(get_db_session, None)
+        auth_session.close()
         transaction.rollback()
         connection.close()
 
@@ -85,5 +95,18 @@ def committed_api_client(integration_engine, tmp_path, monkeypatch):
     from app.main import app
 
     monkeypatch.setenv("OBJECT_STORAGE_PATH", str(tmp_path / "objects"))
-    with TestClient(app) as client:
-        yield client
+    monkeypatch.setenv("JWT_SECRET_KEY", "integration-tests-use-a-local-only-secret-key")
+    admin = UserRecord(
+        username=f"test-committed-admin-{uuid4()}", password_hash="unused", role="Admin"
+    )
+    with Session(integration_engine) as session, session.begin():
+        session.add(admin)
+        session.flush()
+        admin_id = admin.id
+        token = create_access_token(admin)
+    try:
+        with TestClient(app, headers={"Authorization": f"Bearer {token}"}) as client:
+            yield client
+    finally:
+        with Session(integration_engine) as session, session.begin():
+            session.delete(session.get(UserRecord, admin_id))

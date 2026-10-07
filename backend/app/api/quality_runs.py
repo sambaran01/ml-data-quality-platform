@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.adapters.storage import ObjectStorage
 from app.api.dependencies import get_db_session, get_object_storage
+from app.auth import require_roles
 from app.drift.reference import select_reference_version
 from app.events.queue import PostgresOutboxQueue
 from app.metrics import QUALITY_FAILURES, QUALITY_RUNS
@@ -38,6 +39,7 @@ def run_quality_gate(
     payload: QualityGateRequest,
     session: Session = Depends(get_db_session),
     storage: ObjectStorage = Depends(get_object_storage),
+    _user=Depends(require_roles("Admin", "Engineer")),
 ) -> GateResult:
     """Score a stored dataset version and atomically persist its full evidence."""
     try:

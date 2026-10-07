@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 6.3 complete
+- **Current slice / task:** Slice 6.4 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -41,14 +41,16 @@ Updated by the agent at the end of every task. Keep it short and current.
 
 - Slice 6.1 Slim multi-stage containers and isolated default Compose stack
 - Slice 6.2 Prometheus instrumentation and provisioned Grafana operations dashboard
+- Slice 6.3 Structured JSON logs with request and run correlation IDs
+- Slice 6.4 JWT login, role-protected mutations, admin/role bootstrap script, and user migration
 
 ## In progress
 - Slice 6 operations hardening
 
 ## Next 3 tasks
-1. Slice 6.4 JWT auth with roles
-2. Slice 6.5 benchmarks at 10K, 100K, and 1M rows
-3. Slice 6.6 Polars/DuckDB decision ADR
+1. Slice 6.5 benchmarks at 10K, 100K, and 1M rows
+2. Slice 6.6 Polars/DuckDB decision ADR
+3. Slice 7.1 cloud infrastructure plan
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -68,6 +70,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - python-dotenv: load local DATABASE_URL configuration for the API and migrations
 - SciPy: two-sample Kolmogorov-Smirnov testing for numeric drift
 - prometheus-client: API and worker metrics exposition, histograms, counters, and persisted-state gauges
+- PyJWT: short-lived signed bearer tokens for Admin, Engineer, and Viewer route authorization
 - Evidently (dev only): independent data-drift cross-check in tests
 - React, React DOM, React Router, TypeScript, Vite, Tailwind CSS, and Recharts: typed dashboard, navigation, and quality/drift visualizations
 - Lucide React: consistent accessible interface icons
@@ -76,6 +79,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - `requirements.txt` is a pip-freeze snapshot; `pyproject.toml` remains the dependency source of truth.
 - FastAPI's Starlette TestClient emits an upstream httpx deprecation warning; tests still pass.
 - Slice 6.1 Compose smoke test and Slice 6.2 monitoring-profile scrape/dashboard checks passed. Docker volumes remain for subsequent local use; all containers were stopped with `docker compose --profile monitoring down`.
+- JWT roles are carried in 30-minute signed tokens; a role or active-state change takes effect for new logins, while existing tokens expire within 30 minutes.
 
 ## Open questions
 (none)
