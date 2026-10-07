@@ -113,3 +113,9 @@
 - **Why this design:** The service reads object bytes through `ObjectStorage`, then invokes the pure dataframe quality engine; one database transaction stores the run and evidence together.
 - **Key idea:** Gate scoring remains `sum(weight * status credit)`; the saved run ID is the same ID returned by the gate response.
 - **Verify:** POST a dataset version and contract name to `/pipeline/quality-gate`, then GET `/quality-runs/{run_id}`.
+
+## Slice 3.1: Numeric PSI
+- **What it does:** Compares a current numeric distribution with a reference using manually calculated PSI.
+- **Why this design:** Reference-derived quantile buckets are explainable and comparable; no drift library hides the statistic.
+- **Key idea:** `PSI = sum((current_pct - reference_pct) * ln(current_pct / reference_pct))`, with a small epsilon for empty bins.
+- **Verify:** Run `pytest backend/tests/unit/test_psi.py -q`.

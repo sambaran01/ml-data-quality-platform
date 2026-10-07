@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 2, task 2.6 complete
+- **Current slice / task:** Slice 3, task 3.1 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -25,14 +25,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 2.4 Dataset registration, listing, lookup, deletion, and CSV version upload API
 - 2.5 YAML contract creation and versioned read endpoints
 - 2.6 Stored-data quality gate, persisted check evidence, and quality-run query endpoints
+- 3.1 Hand-implemented numeric Population Stability Index
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 3.1 Hand-implemented numeric PSI
-2. 3.2 KS with effect-size handling
-3. 3.3 Categorical comparison and Jensen-Shannon divergence
+1. 3.2 KS with effect-size handling
+2. 3.3 Categorical comparison and Jensen-Shannon divergence
+3. 3.4 Reference selection and drift persistence
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -50,6 +51,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Alembic: versioned schema migrations
 - psycopg[binary]: PostgreSQL 18 connectivity without a system driver install
 - python-dotenv: load local DATABASE_URL configuration for the API and migrations
+- SciPy: two-sample Kolmogorov-Smirnov testing for numeric drift
 
 ## Known bugs / TODOs
 - `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.
