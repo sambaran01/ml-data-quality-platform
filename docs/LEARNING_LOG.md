@@ -95,3 +95,9 @@
 - **Why this design:** Raw samples and one command make the reported medians checkable on another machine; cloud costs and unavailable coverage remain explicitly unmeasured.
 - **Key idea:** Throughput is `rows / elapsed time`; PSI is `Σ (current share − reference share) ln(current share / reference share)`.
 - **Verify it yourself:** Run `python benchmarks/run_all.py`, then `python scripts/check_readme.py`.
+
+## README system architecture diagram
+- **What it does:** Shows how the dashboard and pipeline use the API, how quality runs reach the database and storage, and how blocked runs become notifications.
+- **Why this design:** It makes the modular monolith and the separate worker responsibilities visible without suggesting the pure libraries depend on infrastructure.
+- **Key idea:** A blocked run and its outbox event commit together, then a worker processes the durable event.
+- **Verify it yourself:** Run `python scripts/check_readme.py` and inspect the Architecture section.

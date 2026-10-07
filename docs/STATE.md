@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** README measurements and rewrite complete
+- **Current slice / task:** README system architecture diagram complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -47,6 +47,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 6.6 ADR-009 defers Polars and DuckDB based only on measured 6.5 results
 - README performance suite records five measured runs after one discarded warmup for sections A through F, plus fixture, drift, model, and test collection results
 - README rewritten with the measured summary, reproducible commands, project guide, limitations, and a passing prose rules checker
+- README system architecture diagram expanded to show API boundaries, evaluation libraries, storage adapters, outbox, worker, notifiers, and monitoring
 
 ## In progress
 - Slice 7 cloud foundation

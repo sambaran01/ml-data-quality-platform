@@ -33,20 +33,33 @@ Machine learning services can stay available while the data they receive becomes
 
 The quality and drift libraries contain the core checks. FastAPI handles requests and database work. The worker handles durable events and notifications.
 
+**System architecture**
+
 ```mermaid
 flowchart LR
-    Dashboard[React dashboard] --> API[FastAPI]
-    API --> Quality[Quality library]
-    API --> Drift[Drift library]
-    API --> Postgres[(Postgres)]
-    API --> Outbox[(Postgres outbox)]
-    API --> Storage[Object storage]
-    Outbox --> Worker[Worker]
-    Worker --> Postgres
-    Worker --> Notifiers[Log and Slack notifiers]
-    Prometheus[Prometheus] --> API
-    Grafana[Grafana] --> Prometheus
+    Pipeline[ML pipeline or CLI] -->|register, upload, gate| API[FastAPI modular monolith]
+    Dashboard[React and TypeScript dashboard] -->|JSON API| API
+    API -->|authorize requests| Auth[JWT roles]
+    API -->|load rules| Contracts[Git YAML contracts and config]
+    API -->|evaluate| Quality[Pure quality library]
+    API -->|compare distributions| Drift[Pure drift library]
+    API -->|persist users, runs, checks, incidents| DB[(PostgreSQL)]
+    API -->|store dataset bytes| ObjectStorage[ObjectStorage interface]
+    ObjectStorage --> Local[LocalStorage]
+    ObjectStorage --> S3[S3Storage]
+    API -->|same transaction as blocked run| Outbox[(Postgres outbox)]
+    Outbox -->|claim with SKIP LOCKED| Worker[Worker process]
+    Worker -->|incident, event, receipt| DB
+    Worker -->|send notification| Notifier[Notifier interface]
+    Notifier --> Log[Log notifier]
+    Notifier --> Slack[Optional Slack webhook]
+    Prometheus[Prometheus] -->|scrape /metrics| API
+    Grafana[Grafana] -->|query metrics| Prometheus
 ```
+
+The API coordinates storage, persistence, and the pure evaluation libraries. The outbox records notification work in the same database transaction as a blocked quality run, so the worker can recover it after a restart.
+
+**Demo sequence**
 
 ```mermaid
 sequenceDiagram
