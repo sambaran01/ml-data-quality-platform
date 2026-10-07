@@ -1,81 +1,104 @@
-import { Activity, AlertTriangle, Boxes, FileText, Gauge, LogOut } from "lucide-react";
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { NavLink, Route, Routes } from "react-router-dom";
-import { api, clearAccessToken, getAccessToken } from "./api/client";
-import Overview from "./pages/Overview";
-import Datasets from "./pages/Datasets";
-import Incidents from "./pages/Incidents";
-import Contracts from "./pages/Contracts";
+import { Component, lazy, Suspense, useEffect, useState } from "react";
+import type { ErrorInfo, ReactNode } from "react";
+import { Activity, Menu, X } from "lucide-react";
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { api, clearAccessToken, getAccessToken, getAuthContext } from "./api/client";
+import { useQuery } from "@tanstack/react-query";
 
-const navigation = [
-  { to: "/", label: "Overview", icon: Gauge },
-  { to: "/datasets", label: "Datasets", icon: Boxes },
-  { to: "/incidents", label: "Incidents", icon: AlertTriangle },
-  { to: "/contracts", label: "Contracts", icon: FileText },
+const Overview = lazy(() => import("./pages/Overview"));
+const Datasets = lazy(() => import("./pages/Datasets"));
+const Incidents = lazy(() => import("./pages/Incidents"));
+const Contracts = lazy(() => import("./pages/Contracts"));
+const Login = lazy(() => import("./pages/Login"));
+
+const links = [
+  { to: "/", label: "Overview", end: true },
+  { to: "/datasets", label: "Datasets" },
+  { to: "/incidents", label: "Incidents" },
+  { to: "/contracts", label: "Contracts" },
 ];
+
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean; attempt: number }> {
+  state = { failed: false, attempt: 0 };
+
+  static getDerivedStateFromError(): { failed: boolean } { return { failed: true }; }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error("Route rendering failed", error, info.componentStack);
+  }
+
+  retry = (): void => this.setState(({ attempt }) => ({ failed: false, attempt: attempt + 1 }));
+
+  render(): ReactNode {
+    if (this.state.failed) {
+      return <section className="route-error"><p className="mono-label">VIEW ERROR</p><h2>THIS PAGE DID NOT LOAD</h2><button className="pill-button black" onClick={this.retry}>RETRY VIEW</button></section>;
+    }
+    return <div key={this.state.attempt}>{this.props.children}</div>;
+  }
+}
+
+function LoadingView() {
+  return <div className="skeleton-view" aria-label="Loading page" role="status"><i /><i /><i /><i /></div>;
+}
+
+function Routed({ children }: { children: ReactNode }) {
+  return <RouteErrorBoundary><Suspense fallback={<LoadingView />}>{children}</Suspense></RouteErrorBoundary>;
+}
+
+function SignOut({ onSignOut }: { onSignOut: () => void }) {
+  return <button className="user-control" onClick={onSignOut} title="Sign out">SIGN OUT <span aria-hidden="true">↗</span></button>;
+}
+
+function AppFooter({ role }: { role: string }) {
+  const health = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 15_000, refetchIntervalInBackground: false, retry: false });
+  return <footer className="site-footer"><span className="mono-label">API <b className={health.data?.status === "healthy" ? "health-up" : "health-down"}>{health.data?.status === "healthy" ? "ONLINE" : "OFFLINE"}</b></span><span className="mono-label">BUILD {import.meta.env.VITE_APP_VERSION ?? "LOCAL"}</span><span className="mono-label">ROLE {role.toUpperCase()}</span><Link className="mono-label" to="/contracts">CONTRACTS ↗</Link></footer>;
+}
+
+function Workspace({ onSignOut }: { onSignOut: () => void }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const user = getAuthContext();
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  return <div className="workspace">
+    <header className="site-nav-wrap">
+      <Link to="/" className="brand-lockup" aria-label="Datagate overview"><span className="brand-symbol"><Activity size={19} strokeWidth={2.8} /></span><span>DATAGATE</span></Link>
+      <button className="nav-toggle" aria-expanded={menuOpen} aria-controls="primary-nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X /> : <Menu />}</button>
+      <nav id="primary-nav" className={`primary-nav${menuOpen ? " is-open" : ""}`} aria-label="Primary">
+        {links.map(({ to, label, end }) => <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>{label}</NavLink>)}
+      </nav>
+      <div className="user-strip"><span className="user-id">{user?.subject ? user.subject.slice(0, 8).toUpperCase() : "OPERATOR"}</span><span className="role-tag">{user?.role ?? "UNKNOWN"}</span><SignOut onSignOut={onSignOut} /></div>
+    </header>
+    <main id="main-content" className="main-content" key={pathname}>
+      <Routes>
+        <Route path="/" element={<Routed><Overview /></Routed>} />
+        <Route path="/datasets" element={<Routed><Datasets /></Routed>} />
+        <Route path="/datasets/:datasetId" element={<Routed><Datasets /></Routed>} />
+        <Route path="/incidents" element={<Routed><Incidents /></Routed>} />
+        <Route path="/incidents/:incidentId" element={<Routed><Incidents /></Routed>} />
+        <Route path="/contracts" element={<Routed><Contracts /></Routed>} />
+        <Route path="/contracts/:name/versions/:version" element={<Routed><Contracts /></Routed>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </main>
+    <AppFooter role={user?.role ?? "unknown"} />
+  </div>;
+}
 
 export default function App() {
   const [token, setToken] = useState(getAccessToken());
-  const [error, setError] = useState("");
-
-  async function signIn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setError("");
-    try {
-      await api.login(String(form.get("username")), String(form.get("password")));
-      setToken(getAccessToken());
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Sign in failed");
-    }
-  }
-
-  if (!token) {
-    return (
-      <main className="login-screen">
-        <form className="login-form" onSubmit={signIn}>
-          <div className="brand-mark"><Activity size={18} /></div>
-          <h1>Sign in to Datagate</h1>
-          <label>Username<input name="username" autoComplete="username" required /></label>
-          <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="submit">Sign in</button>
-        </form>
-      </main>
-    );
-  }
-
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="/">
-          <span className="brand-mark"><Activity size={18} /></span>
-          <span><strong>Datagate</strong><small>QUALITY PLATFORM</small></span>
-        </a>
-        <div className="nav-label">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          {navigation.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
-              <Icon size={17} strokeWidth={1.8} />{label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar-footer"><span className="status-dot" />API workspace</div>
-      </aside>
-      <main className="main-area">
-        <header className="topbar"><span>Data operations</span><span className="topbar-status"><i className="status-dot" />LOCAL ENVIRONMENT <button className="icon-button" title="Sign out" aria-label="Sign out" onClick={() => { clearAccessToken(); setToken(null); }}><LogOut size={16} /></button></span></header>
-        <div className="page-content"><Routes>
-          <Route path="/" element={<Overview />} />
-          <Route path="/datasets" element={<Datasets />} />
-          <Route path="/datasets/:datasetId" element={<Datasets />} />
-          <Route path="/incidents" element={<Incidents />} />
-          <Route path="/incidents/:incidentId" element={<Incidents />} />
-          <Route path="/contracts" element={<Contracts />} />
-          <Route path="/contracts/:name/versions/:version" element={<Contracts />} />
-          <Route path="*" element={<Overview />} />
-        </Routes></div>
-      </main>
-    </div>
-  );
+  useEffect(() => {
+    const update = () => setToken(getAccessToken());
+    window.addEventListener("datagate-auth", update);
+    return () => window.removeEventListener("datagate-auth", update);
+  }, []);
+  const signOut = () => {
+    clearAccessToken();
+    setToken(null);
+    window.history.replaceState(null, "", "/login");
+  };
+  const location = useLocation();
+  if (!token && location.pathname !== "/login") return <Navigate to={`/login?returnTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`} replace />;
+  if (!token) return <main className="login-screen"><Suspense fallback={<LoadingView />}><Login /></Suspense></main>;
+  return <Workspace onSignOut={signOut} />;
 }

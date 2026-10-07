@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Frontend Kinetic Orange redesign in progress
+- **Current slice / task:** Frontend Overview redesign
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -49,6 +49,8 @@ Updated by the agent at the end of every task. Keep it short and current.
 - README rewritten with the measured summary, reproducible commands, project guide, limitations, and a passing prose rules checker
 - README system architecture diagram expanded to show API boundaries, evaluation libraries, storage adapters, outbox, worker, notifiers, and monitoring
 - Frontend Kinetic Orange token system, self-hosted Latin font subsets, React Query provider, and Vitest scripts established
+- Frontend shell now has centered pill navigation, responsive menu, JWT role display, API health footer, route boundaries, loading fallback, and login view
+- Frontend shell uses React Router route splitting, React Query context, role-aware auth utilities, retry boundaries, and status/permission tests
 
 ## In progress
 - Slice 7 cloud foundation

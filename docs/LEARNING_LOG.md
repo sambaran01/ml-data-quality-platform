@@ -107,3 +107,9 @@
 - **Why this design:** CSS variables keep the palette auditable, while Latin font subsets keep bundled fonts smaller and available offline.
 - **Key idea:** Interface colors and type choices resolve from tokens, so components do not introduce extra colors or remote font requests.
 - **Verify it yourself:** Run `npm run build` from `frontend/` and inspect emitted font assets.
+
+## Frontend shell and navigation
+- **What it does:** Routes signed in users to lazy loaded workspace pages and shows the role and API health in a responsive shell.
+- **Why this design:** A shared shell keeps route behavior consistent while error boundaries isolate a broken page from the rest of the workspace.
+- **Key idea:** The signed token contains the subject and role; a 401 clears it and redirects through the same login path.
+- **Verify it yourself:** Start the frontend and backend, sign in, then refresh a nested route.

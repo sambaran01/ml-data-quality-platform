@@ -1,6 +1,23 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const TOKEN_KEY = "datagate.access_token";
 
+export interface AuthContext { subject: string; role: "Admin" | "Engineer" | "Viewer"; }
+
+export function getAuthContext(): AuthContext | null {
+  const token = getAccessToken();
+  if (!token) return null;
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(normalized)) as { sub?: unknown; role?: unknown };
+    if (typeof claims.sub !== "string" || !["Admin", "Engineer", "Viewer"].includes(String(claims.role))) return null;
+    return { subject: claims.sub, role: claims.role as AuthContext["role"] };
+  } catch {
+    return null;
+  }
+}
+
 export function getAccessToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -144,6 +161,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith("/auth/")) {
+      clearAccessToken();
+      window.dispatchEvent(new Event("datagate-auth"));
+    }
     const detail = await response.json().catch(() => null) as { detail?: string } | null;
     throw new Error(detail?.detail ?? `Request failed (${response.status})`);
   }
@@ -157,8 +178,10 @@ export const api = {
       "/auth/login", { method: "POST", body: JSON.stringify({ username, password }) },
     );
     localStorage.setItem(TOKEN_KEY, result.access_token);
+    window.dispatchEvent(new Event("datagate-auth"));
     return result;
   },
+  health: () => request<{ status: string }>("/health"),
   summary: () => request<DashboardSummary>("/dashboard/summary"),
   datasets: () => request<Dataset[]>("/datasets"),
   dataset: (id: string) => request<Dataset>(`/datasets/${id}`),
