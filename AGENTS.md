@@ -99,8 +99,14 @@ ruff check . && ruff format --check .
 python datasets/generate.py
 dq check --data datasets/fixtures/normal.csv --contract contracts/customer_data.yaml
 python examples/ml_pipeline/run_demo.py
-docker compose up -d db       # local Postgres
 ```
+
+## Database
+
+- PostgreSQL runs natively on the owner's machine at localhost:5432. Do not start Docker for the database.
+- Read `DATABASE_URL` and `TEST_DATABASE_URL` from `.env`. Integration tests use only the `datagate_test` database and may create and drop tables there. Never run tests against `datagate`.
+- The Compose `db` service is optional and not used for development until the full-stack Compose task (6.1).
+
 
 ## Definition of done (every task)
 
