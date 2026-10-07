@@ -1,0 +1,21 @@
+check_weights:
+  schema: 5
+  type: 5
+  missingness: 25
+  range: 25
+  categorical: 20
+  duplicates: 5
+  uniqueness: 5
+  row_count: 10
+critical_thresholds:
+  schema: 1
+  type: 1
+  range: 1
+  duplicates: 1
+  uniqueness: 1
+  row_count: 1
+warning_credit: 0.5
+pass_minimum: 98
+block_below: 60
+critical_missing_pct: 20
+categorical_warn_pct: 0
