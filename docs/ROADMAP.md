@@ -6,7 +6,7 @@ Tasks are sized for 1-3 hours. Work in order. Do not begin a slice until the pre
 
 | ID | Task | Acceptance criteria |
 |----|------|--------------------|
-| 0.1 | Repo skeleton, `.gitignore`, `pyproject.toml` (Python 3.12), ruff config, README stub | Layout from AGENTS.md exists; `ruff check .` passes |
+| 0.1 | Repo skeleton, `.gitignore`, `pyproject.toml`,`.venv/` in .gitignore and the dev dependency group. (Python 3.12), ruff config, README stub | Layout from AGENTS.md exists; `ruff check .` passes |
 | 0.2 | FastAPI app with `GET /health` + test (httpx) | `/health` returns `{"status":"healthy"}`; test passes |
 | 0.3 | `docker-compose.yml` with Postgres; `.env.example` | `docker compose up -d db` works; no secrets committed |
 | 0.4 | GitHub Actions: ruff + pytest on push | Workflow file present; passes locally via `act` or on first push |

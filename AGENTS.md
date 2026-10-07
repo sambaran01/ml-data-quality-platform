@@ -29,17 +29,15 @@ If these files conflict with a chat instruction, follow the chat instruction, th
 6. **Never** run `terraform apply`, AWS CLI mutations, `git push`, force-push, or anything that spends money or touches remote systems. Prepare the commands and let the owner run them. Never commit secrets; use `.env.example`.
 7. **Small commits.** One logical change per commit, imperative message (`add null check`, `add PSI with tests`). Do not squash or rewrite history.
 8. **Dependencies:** add only with a stated reason in `docs/STATE.md`. Do not add Great Expectations, Evidently, or Pandera as runtime dependencies. They may be used as **dev-only** cross-checks in tests.
+## Python environment
 
-## Learning mode
+- The owner creates and activates the virtual environment (`.venv/`, Python 3.12). Do not create or recreate it. Assume it is active.
+- `pyproject.toml` is the source of truth for dependencies, with optional groups: runtime (default) and `dev` (pytest, httpx, ruff, etc.). Do not hand-edit installed packages.
+- Do not create or recreate the virtual environment, and do not run `pip install` yourself. When a task adds a dependency, declare it in `pyproject.toml`, list it with the reason in `docs/STATE.md`, and tell the owner to run `pip install -e ".[dev]"` and regenerate `requirements.txt` from `pyproject.toml`.
+- `.venv/` and `__pycache__/` stay in `.gitignore`.
+- Never treat `requirements.txt` as the source of truth; regenerate it from `pyproject.toml` whenever a task adds a dependency.
 
-After finishing each task, append an entry to `docs/LEARNING_LOG.md` (max about 12 lines):
 
-- **What it does** (plain language)
-- **Why this design** and one alternative not chosen
-- **The key idea / formula** (for example the PSI formula, how missing rate is computed, why KS is oversensitive at large n)
-- **How to verify it yourself** (one command or experiment)
-
-Write code that is readable first: clear names, short functions, docstrings on public functions explaining the *why*. Core statistical code should be implemented by hand with numpy/scipy primitives, not hidden behind a library.
 
 ## Settled architecture decisions
 
