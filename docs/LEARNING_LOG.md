@@ -35,3 +35,9 @@
 - **Why this design:** Compose service URLs use the internal `db` network and the database publishes no host port, preserving the owner's native PostgreSQL service.
 - **Key idea:** `depends_on` health/completion conditions form the startup chain: healthy DB → successful migration → healthy API → frontend.
 - **Verify it yourself:** `docker compose up --build`, then check `http://localhost:8000/health` and `http://localhost:5173`.
+
+## 6.2 Prometheus and Grafana observability
+- **What it does:** Exposes API, quality-gate, and worker metrics; Prometheus scrapes them and Grafana provisions an operations dashboard.
+- **Why this design:** Counters and histograms are process-local, while queue depth and active incidents are queried from PostgreSQL on scrape so multiple processes do not invent divergent gauge state.
+- **Key idea:** Histogram buckets support quantiles (such as p95 latency); counters are queried as rates, and persisted gauges report the current count of PENDING/PROCESSING events and OPEN/ACKNOWLEDGED incidents.
+- **Verify it yourself:** Start the monitoring profile, run the demo seeder, then inspect `http://localhost:3000/d/datagate-ops/datagate-operations`.

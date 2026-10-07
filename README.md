@@ -50,7 +50,7 @@ Open `http://localhost:5173`; API health is at `http://localhost:8000/health`. T
 docker compose exec api python examples/dashboard/seed_demo.py
 ```
 
-Stop containers with `docker compose down`. Named data volumes remain for the next run; add `-v` only when intentionally deleting local container data. Prometheus and Grafana are opt-in with `docker compose --profile monitoring up --build` (ports 9090 and 3000).
+Stop the default stack with `docker compose down`. Named data volumes remain for the next run; add `-v` only when intentionally deleting local container data. Prometheus and Grafana are opt-in with `docker compose --profile monitoring up --build`; Prometheus is at `http://localhost:9090` and Grafana at `http://localhost:3000` (local demo login `admin` / `admin`). The provisioned **DataGate Operations** dashboard shows API request rate and p95 latency, quality decisions and blocked runs, queue depth, worker processing time, and open incidents. Seed a run before inspecting the dashboard. To stop a profile-enabled stack, use `docker compose --profile monitoring down`.
 
 ## Core quality gate demo
 

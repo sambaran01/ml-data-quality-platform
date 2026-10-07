@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 6.1 complete
+- **Current slice / task:** Slice 6.2 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -39,13 +39,16 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 4.6 Log notifications and optional Slack incoming webhook adapter
 - 4.7 Crash recovery and end-to-end incident resilience tests
 
+- Slice 6.1 Slim multi-stage containers and isolated default Compose stack
+- Slice 6.2 Prometheus instrumentation and provisioned Grafana operations dashboard
+
 ## In progress
 - Slice 6 operations hardening
 
 ## Next 3 tasks
-1. Slice 6.2 Prometheus metrics and Grafana dashboard
-2. Slice 6.3 structured logs with request/run IDs
-3. Slice 6.4 JWT auth with roles
+1. Slice 6.3 structured logs with request/run IDs
+2. Slice 6.4 JWT auth with roles
+3. Slice 6.5 benchmarks at 10K, 100K, and 1M rows
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -64,14 +67,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - psycopg[binary]: PostgreSQL 18 connectivity without a system driver install
 - python-dotenv: load local DATABASE_URL configuration for the API and migrations
 - SciPy: two-sample Kolmogorov-Smirnov testing for numeric drift
+- prometheus-client: API and worker metrics exposition, histograms, counters, and persisted-state gauges
 - Evidently (dev only): independent data-drift cross-check in tests
 - React, React DOM, React Router, TypeScript, Vite, Tailwind CSS, and Recharts: typed dashboard, navigation, and quality/drift visualizations
 - Lucide React: consistent accessible interface icons
 
 ## Known bugs / TODOs
-- `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.
+- `requirements.txt` is a pip-freeze snapshot; `pyproject.toml` remains the dependency source of truth.
 - FastAPI's Starlette TestClient emits an upstream httpx deprecation warning; tests still pass.
-- Slice 0 health test passed as part of the full pytest run; Slice 6.1 Compose smoke test passed. Docker volumes remain for subsequent local use; containers were stopped with `docker compose down`.
+- Slice 6.1 Compose smoke test and Slice 6.2 monitoring-profile scrape/dashboard checks passed. Docker volumes remain for subsequent local use; all containers were stopped with `docker compose --profile monitoring down`.
 
 ## Open questions
 (none)

@@ -3,10 +3,12 @@
 import logging
 from collections.abc import Callable
 from datetime import timedelta
+from time import perf_counter
 
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.events.queue import PostgresOutboxQueue, QueueMessage
+from app.metrics import WORKER_DURATION
 
 logger = logging.getLogger(__name__)
 EventHandler = Callable[[QueueMessage], None]
@@ -25,6 +27,7 @@ def process_one(
     if message is None:
         return "EMPTY"
 
+    started = perf_counter()
     try:
         handler(message)
     except Exception as error:
@@ -35,8 +38,11 @@ def process_one(
                 base_delay=base_delay_seconds,
             )
         logger.exception("outbox event %s failed on attempt %s", message.id, message.attempt_count)
-        return "DEAD" if dead else "RETRY"
+        outcome = "DEAD" if dead else "RETRY"
+        WORKER_DURATION.labels(outcome).observe(perf_counter() - started)
+        return outcome
 
     with session_factory() as session, session.begin():
         PostgresOutboxQueue(session).mark_completed(message.id)
+    WORKER_DURATION.labels("COMPLETED").observe(perf_counter() - started)
     return "COMPLETED"

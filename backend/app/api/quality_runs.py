@@ -11,6 +11,7 @@ from app.adapters.storage import ObjectStorage
 from app.api.dependencies import get_db_session, get_object_storage
 from app.drift.reference import select_reference_version
 from app.events.queue import PostgresOutboxQueue
+from app.metrics import QUALITY_FAILURES, QUALITY_RUNS
 from app.models import QualityRunRecord
 from app.quality.scoring import GateResult
 from app.repositories.records import (
@@ -105,6 +106,9 @@ def run_quality_gate(
             response = gate.model_copy(update={"run_id": str(record.id)})
     except HTTPException:
         raise
+    QUALITY_RUNS.labels(response.decision).inc()
+    if response.decision == "BLOCK":
+        QUALITY_FAILURES.inc()
     return response
 
 
