@@ -8,5 +8,6 @@ backend/tests/.pytest_tmp/
 .env
 .coverage
 htmlcov/
+local_data/
 frontend/node_modules/
 frontend/dist/
