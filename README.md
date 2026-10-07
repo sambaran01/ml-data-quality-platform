@@ -310,7 +310,7 @@ The quality result and outbox event commit together. The worker claims events wi
 
 ## Performance and Analysis
 
-The machine was Windows 11, with an Intel64 Family 6 Model 154 processor, 10 physical cores, 12 logical cores, and 7.73 GiB of RAM. Python was 3.12.10. PostgreSQL was 18.6 and ran as a native Windows service. The measured API also ran as a native process. Docker measurements were not measured because Docker Desktop pipe access was denied in this environment.
+The machine was Windows 11 build 26300, with CPU model `Intel64 Family 6 Model 154 Stepping 4, GenuineIntel`, 10 physical cores, 12 logical cores, and 7.73 GiB of RAM. Python was 3.12.10. PostgreSQL was 18.6 and ran as a native Windows service. The measured API also ran as a native process. Docker measurements were not measured because Docker Desktop pipe access was denied in this environment.
 
 Each performance test discarded one warmup and kept five measured runs. The tables show median and the observed minimum and maximum. Inputs used a fixed seed and four columns. Generation time was excluded unless noted. The raw samples and exact method are in `docs/benchmarks/results.json`. Run the whole suite with `python benchmarks/run_all.py`.
 
