@@ -233,3 +233,15 @@ class DeadLetterRecord(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class ProcessedEventRecord(Base):
+    __tablename__ = "processed_events"
+
+    idempotency_key: Mapped[str] = mapped_column(String(300), primary_key=True)
+    outbox_event_id: Mapped[UUID] = mapped_column(
+        ForeignKey("outbox_events.id", ondelete="RESTRICT"), nullable=False, unique=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

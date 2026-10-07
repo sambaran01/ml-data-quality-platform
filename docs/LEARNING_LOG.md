@@ -173,3 +173,9 @@
 - **Why this design:** Claiming commits before handler work, so a terminated worker leaves a recoverable lease instead of holding a database lock.
 - **Key idea:** Retry delay is `base_delay * 2 ** (attempt_count - 1)`; exhausted events are copied to `dead_letter_events` and marked `DEAD`.
 - **Verify:** Run `pytest backend/tests/integration/test_worker_retries.py -q` and start with `python -m app.workers.worker`.
+
+## Slice 4.5: Event idempotency
+- **What it does:** Records each handled outbox idempotency key before applying incident effects.
+- **Why this design:** The receipt and incident writes commit together; redelivery after a crash sees the receipt and safely skips duplicate effects.
+- **Key idea:** Insert receipt with `ON CONFLICT DO NOTHING`; a conflict means the event's effect already committed.
+- **Verify:** Run `pytest backend/tests/integration/test_worker_idempotency.py -q` and confirm occurrence count remains one after a replay.

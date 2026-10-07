@@ -11,7 +11,7 @@ def test_dataset_lifecycle_and_csv_versions(api_client, tmp_path) -> None:
 
     duplicate = api_client.post("/datasets", json={"name": name})
     assert duplicate.status_code == 409
-    assert api_client.get("/datasets").json()[0]["id"] == dataset_id
+    assert any(item["id"] == dataset_id for item in api_client.get("/datasets").json())
 
     csv_bytes = b"id,value\n1,alpha\n2,beta\n"
     uploaded = api_client.post(

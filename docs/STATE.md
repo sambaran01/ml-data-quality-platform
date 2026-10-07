@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 4, task 4.4 complete
+- **Current slice / task:** Slice 4, task 4.5 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -35,14 +35,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 4.2 Incident list/detail API, audited lifecycle events, and transition validation
 - 4.3 Transactional PostgreSQL outbox and `MessageQueue` interface
 - 4.4 Worker leasing, exponential retries, and dead-letter persistence
+- 4.5 Durable idempotency receipts prevent replayed effects
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 4.5 Idempotency keys
-2. 4.6 Log and Slack notifiers
-3. 4.7 Worker crash resilience tests
+1. 4.6 Log and Slack notifiers
+2. 4.7 Worker crash resilience tests
+3. 5.1 Vite/React scaffold and API client
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

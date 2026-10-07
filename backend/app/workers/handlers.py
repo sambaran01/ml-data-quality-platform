@@ -1,13 +1,15 @@
 """Handlers that translate durable events into application records."""
 
 from collections.abc import Callable
+from uuid import UUID
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
 from app.events.queue import QueueMessage
 from app.incidents.engine import IncidentEngine
-from app.models import QualityRunRecord
+from app.models import ProcessedEventRecord, QualityRunRecord
 
 SessionFactory = Callable[[], Session]
 
@@ -21,10 +23,21 @@ def handle_quality_run_failed(message: QueueMessage, session_factory: SessionFac
     except KeyError as exc:
         raise ValueError("quality_run.failed is missing quality_run_id") from exc
     with session_factory() as session, session.begin():
+        receipt = session.scalar(
+            insert(ProcessedEventRecord)
+            .values(
+                idempotency_key=message.idempotency_key,
+                outbox_event_id=message.id,
+            )
+            .on_conflict_do_nothing(index_elements=[ProcessedEventRecord.idempotency_key])
+            .returning(ProcessedEventRecord.idempotency_key)
+        )
+        if receipt is None:
+            return
         run = session.scalar(
             select(QualityRunRecord)
             .options(selectinload(QualityRunRecord.check_results))
-            .where(QualityRunRecord.id == run_id)
+            .where(QualityRunRecord.id == UUID(str(run_id)))
         )
         if run is None:
             raise LookupError(f"quality run {run_id} was not found")
