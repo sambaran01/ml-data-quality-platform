@@ -1,5 +1,6 @@
 import { Activity, AlertTriangle, Boxes, FileText, Gauge } from "lucide-react";
 import { NavLink, Route, Routes } from "react-router-dom";
+import Overview from "./pages/Overview";
 
 const navigation = [
   { to: "/", label: "Overview", icon: Gauge },
@@ -7,10 +8,6 @@ const navigation = [
   { to: "/incidents", label: "Incidents", icon: AlertTriangle },
   { to: "/contracts", label: "Contracts", icon: FileText },
 ];
-
-function Placeholder() {
-  return <div className="empty-state"><Activity size={20} /><p>Dashboard views are coming online.</p></div>;
-}
 
 export default function App() {
   return (
@@ -33,7 +30,8 @@ export default function App() {
       <main className="main-area">
         <header className="topbar"><span>Data operations</span><span className="topbar-status"><i className="status-dot" />LOCAL ENVIRONMENT</span></header>
         <div className="page-content"><Routes>
-          <Route path="*" element={<Placeholder />} />
+          <Route path="/" element={<Overview />} />
+          <Route path="*" element={<Overview />} />
         </Routes></div>
       </main>
     </div>

@@ -94,6 +94,16 @@ export interface DashboardSummary {
   recent_runs: QualityRun[];
 }
 
+export interface ScorePoint {
+  run_id: string;
+  dataset_id: string;
+  dataset_name: string;
+  version: number;
+  score: number;
+  decision: string;
+  created_at: string;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -112,7 +122,7 @@ export const api = {
   datasets: () => request<Dataset[]>("/datasets"),
   dataset: (id: string) => request<Dataset>(`/datasets/${id}`),
   runs: (limit = 100) => request<QualityRun[]>(`/quality-runs?limit=${limit}`),
-  scoreTrend: (datasetId?: string) => request<Array<{ run_id: string; dataset_id: string; dataset_name: string; version: number; score: number; decision: string; created_at: string }>>(`/dashboard/score-trend${datasetId ? `?dataset_id=${datasetId}` : ""}`),
+  scoreTrend: (datasetId?: string) => request<ScorePoint[]>(`/dashboard/score-trend${datasetId ? `?dataset_id=${datasetId}` : ""}`),
   drift: (datasetId: string) => request<DriftResult[]>(`/datasets/${datasetId}/drift-runs`),
   incidents: () => request<Incident[]>("/incidents"),
   incident: (id: string) => request<Incident>(`/incidents/${id}`),

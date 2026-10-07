@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 5.1 complete
+- **Current slice / task:** Slice 5.2 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -43,9 +43,9 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 5 dashboard and frontend
 
 ## Next 3 tasks
-1. 5.2 Overview page
-2. 5.3 Dataset list and detail views
-3. 5.4 Incident list/detail lifecycle views
+1. 5.3 Dataset list and detail views
+2. 5.4 Incident list/detail lifecycle views
+3. 5.5 Contract view and full demo
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
