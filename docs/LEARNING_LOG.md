@@ -113,3 +113,9 @@
 - **Why this design:** A shared shell keeps route behavior consistent while error boundaries isolate a broken page from the rest of the workspace.
 - **Key idea:** The signed token contains the subject and role; a 401 clears it and redirects through the same login path.
 - **Verify it yourself:** Start the frontend and backend, sign in, then refresh a nested route.
+
+## Kinetic Orange workspace
+- **What it does:** Gives each quality workflow a shared visual system and renders run evidence, drift, distributions, and incident history.
+- **Why this design:** D3 SVG keeps charts light and lets each mark expose keyboard focus, labels, and an accessible data table.
+- **Key idea:** The selected run and column live in the URL, while Query caches API state and restores cached incident state if a transition fails.
+- **Verify it yourself:** Run `npm test` in `frontend/`, then `npm run build` and `node scripts/capture-screenshots.mjs` with the Compose demo running.

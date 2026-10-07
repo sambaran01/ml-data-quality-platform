@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Frontend Overview redesign
+- **Current slice / task:** Kinetic Orange frontend redesign complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -51,13 +51,18 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Frontend Kinetic Orange token system, self-hosted Latin font subsets, React Query provider, and Vitest scripts established
 - Frontend shell now has centered pill navigation, responsive menu, JWT role display, API health footer, route boundaries, loading fallback, and login view
 - Frontend shell uses React Router route splitting, React Query context, role-aware auth utilities, retry boundaries, and status/permission tests
+- Frontend Overview, Datasets, dataset detail, Incidents, incident detail, Contracts, and Login redesigned around the Kinetic Orange system
+- Dataset detail adds a capped 10,000-row distribution endpoint, accessible SVG trend/distribution charts, evidence matrix, drift effect size, and URL-selected run/column state
+- Frontend incident transitions use optimistic TanStack Query updates with rollback, and server state polls only while the tab is visible
+- Compose frontend serves deep links through nginx history fallback, caches fingerprinted assets, and bundles the three approved font families
+- Playwright screenshots captured at 1440px and 390px for Overview, dataset detail, Incidents, incident detail, Contracts, and Login; screenshot runner asserts no horizontal overflow
 
 ## In progress
-- Slice 7 cloud foundation
+- None
 
 ## Next 3 tasks
 1. Install the declared `pytest-cov` development dependency and record coverage on the same test suite
-2. Capture dashboard and Grafana screenshots when the local container environment is available
+2. Capture Grafana screenshots when the monitoring profile is running
 3. Owner review of AWS role policies before any deployment
 
 ## Decisions
@@ -82,13 +87,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - psutil (dev only): cross-platform process RSS sampling in the runnable quality-engine benchmark
 - Evidently (dev only): independent data-drift cross-check in tests
 - pytest-cov (dev only): coverage reporting for the README quality report; declared but not installed in this environment
-- React, React DOM, React Router, TypeScript, Vite, Tailwind CSS, and Recharts: typed dashboard, navigation, and quality/drift visualizations
+- React, React DOM, React Router, TypeScript, Vite, and Tailwind CSS: typed dashboard, deep links, and styling tokens
 - Lucide React: consistent accessible interface icons
 - boto3: AWS SDK used by the S3-backed ObjectStorage adapter (added in task 7.1)
 - TanStack Query: cache and coordinate frontend API server state
-- D3 array, scale, and shape: render compact accessible SVG data visualizations
+- D3 array, scale, and shape: render compact, accessible SVG data visualizations without the larger chart library
 - Fontsource Archivo Black, Space Mono, and Inter: bundle display, metadata, and body fonts for offline Docker builds
-- Vitest, Testing Library, jsdom, and Playwright (dev only): component tests and responsive browser screenshots
+- Vitest and Testing Library with jsdom (dev only): cover status encoding, permissions, URL filters, and mutation rollback
+- Playwright (dev only): capture repeatable desktop and mobile screenshots against seeded API data
+- @types/d3-array, @types/d3-scale, and @types/d3-shape (dev only): type declarations for D3 visualization modules
 
 ## Known bugs / TODOs
 - `requirements.txt` is a pip-freeze snapshot; `pyproject.toml` remains the dependency source of truth.

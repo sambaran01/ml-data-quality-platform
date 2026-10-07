@@ -1,50 +1,63 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, Braces, Check, ChevronRight, Clipboard, FileText, ShieldCheck } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useDeferredValue, useState, useTransition } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, type Contract } from "../api/client";
+import { setSearchParam } from "../lib/searchParams";
+
+function ContractRules({ contract }: { contract: Contract }) {
+  return <div className="contract-rules">{Object.entries(contract.spec.columns).map(([column, rule]) => <article className="contract-rule" key={column}>
+    <div><strong>{column}</strong><span className="rule-type">{rule.type.toUpperCase()}</span></div>
+    <div className="contract-tags"><span className={rule.nullable ? "contract-tag" : "contract-tag required"}>{rule.nullable ? "NULLABLE" : "REQUIRED"}</span>{rule.unique && <span className="contract-tag">UNIQUE</span>}{rule.minimum !== undefined && rule.minimum !== null && <span className="contract-tag">MIN {rule.minimum}</span>}{rule.maximum !== undefined && rule.maximum !== null && <span className="contract-tag">MAX {rule.maximum}</span>}{rule.max_missing_pct !== undefined && rule.max_missing_pct !== null && <span className="contract-tag">MISSING ≤ {rule.max_missing_pct}%</span>}{rule.regex && <span className="contract-tag">REGEX RULE</span>}{rule.allowed_values && <span className="contract-tag">{rule.allowed_values.length} ALLOWED VALUES</span>}</div>
+    {rule.allowed_values && <p className="allowed-values">{rule.allowed_values.map(String).join(" / ")}</p>}
+  </article>)}</div>;
+}
+
+function ContractList() {
+  const query = useQuery({ queryKey: ["contracts"], queryFn: api.contracts });
+  const [params, setParams] = useSearchParams();
+  const [pending, startTransition] = useTransition();
+  const filter = useDeferredValue(params.get("q") ?? "");
+  const contracts = (query.data ?? []).filter((contract) => `${contract.name} ${contract.content_hash}`.toLowerCase().includes(filter.toLowerCase()));
+  return <div className="contracts-page">
+    <section className="inventory-hero"><div><p className="mono-label">GIT YAML / CONTENT HASHED / VERSIONED</p><h1>CONTRACTS</h1></div><strong>{query.data?.length ?? "—"}<small> VERSIONS</small></strong></section>
+    <label className="contract-filter">FILTER CONTRACTS<input type="search" value={params.get("q") ?? ""} placeholder="Contract name or hash" onChange={(event) => startTransition(() => setParams((previous) => setSearchParam(previous, "q", event.target.value)))} /></label>
+    {query.isError && <p className="error-band" role="alert">CONTRACT INDEX COULD NOT LOAD. RELOAD THIS VIEW TO RETRY.</p>}
+    {query.isLoading ? <div className="page-skeleton" role="status"><i /><i /></div> : <section className="contract-index on-black" aria-label="Stored contracts">
+      <div className="contract-index-head"><span>CONTRACT / SOURCE HASH</span><span>VERSION</span><span>FIELDS</span><span>CREATED</span></div>
+      {contracts.map((contract, index) => <Link className="contract-row" key={contract.id} to={`/contracts/${encodeURIComponent(contract.name)}/versions/${contract.version}`}>
+        <span className="contract-index-number">{String(index + 1).padStart(2, "0")}</span><span className="contract-name"><strong>{contract.name}</strong><small>SHA-256 / {contract.content_hash.slice(0, 18)}…</small></span><span>V{contract.version}</span><span>{Object.keys(contract.spec.columns).length} FIELDS</span><time>{new Date(contract.created_at).toLocaleDateString()}</time><b aria-hidden="true">↗</b>
+      </Link>)}
+      {!contracts.length && <div className="empty-dark"><strong>{query.data?.length ? "NO CONTRACTS MATCH" : "NO CONTRACTS STORED"}</strong><span>{query.data?.length ? "Clear the filter to show all saved contract versions." : "Run the demo seed to register a YAML contract."}</span></div>}
+    </section>}
+    {pending && <p className="mono-label">FILTERING CONTRACTS</p>}
+  </div>;
+}
+
+function ContractDetail({ name, version }: { name: string; version: number }) {
+  const navigate = useNavigate();
+  const [copied, setCopied] = useState(false);
+  const contract = useQuery({ queryKey: ["contract", name, version], queryFn: () => api.contract(name, version) });
+  if (contract.isLoading) return <div className="page-skeleton" role="status"><i /><i /></div>;
+  if (contract.isError || !contract.data) return <section className="error-section"><p className="mono-label">CONTRACT VERSION LOOKUP FAILED</p><h1>CONTRACT UNAVAILABLE</h1><button className="text-action" onClick={() => navigate("/contracts")}>RETURN TO CONTRACTS</button></section>;
+  const item = contract.data;
+  const copy = async () => {
+    await navigator.clipboard.writeText(item.content);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1200);
+  };
+  return <div className="contract-detail-page">
+    <Link className="back-action mono-label" to="/contracts">← CONTRACTS</Link>
+    <section className="contract-detail-hero"><div><p className="mono-label">VALIDATED DATA CONTRACT / VERSION {item.version}</p><h1>{item.name}</h1><p>YAML source / immutable content hash / {Object.keys(item.spec.columns).length} fields</p></div><span className="contract-valid">VALIDATED / V{item.version}</span></section>
+    <div className="contract-detail-grid">
+      <section className="contract-rules-block on-black"><div className="section-heading on-black"><div><p className="mono-label">FIELD EXPECTATIONS</p><h2>COLUMN RULES</h2></div></div><ContractRules contract={item} />
+        <dl className="contract-metadata"><div><dt>MINIMUM ROWS</dt><dd>{item.spec.min_rows ?? "UNSET"}</dd></div><div><dt>MAXIMUM ROWS</dt><dd>{item.spec.max_rows ?? "UNSET"}</dd></div><div><dt>DUPLICATE ROWS</dt><dd>{item.spec.allow_duplicates ? "ALLOWED" : "REJECTED"}</dd></div></dl>
+      </section>
+      <section className="contract-source on-black"><div className="section-heading on-black"><div><p className="mono-label">SHA-256 / {item.content_hash.slice(0, 24)}…</p><h2>SOURCE YAML</h2></div><button className="text-action on-dark" onClick={() => void copy()}>{copied ? "COPIED" : "COPY SOURCE"}</button></div><pre>{item.content}</pre></section>
+    </div>
+  </div>;
+}
 
 export default function Contracts() {
   const { name, version } = useParams();
-  const navigate = useNavigate();
-  const [contracts, setContracts] = useState<Contract[]>([]);
-  const [selected, setSelected] = useState<Contract | null>(null);
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    api.contracts().then((items) => setContracts(items))
-      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load contracts"));
-  }, []);
-  useEffect(() => {
-    if (!name || !version) { setSelected(null); return; }
-    api.contract(name, Number(version)).then(setSelected)
-      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load contract"));
-  }, [name, version]);
-  const copySource = async () => {
-    if (!selected) return;
-    await navigator.clipboard.writeText(selected.content);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1400);
-  };
-
-  if (error) return <div className="notice error">Could not load contracts: {error}</div>;
-  if (name && version && !selected) return <div className="chart-empty">Loading contract…</div>;
-  if (selected) return <>
-    <button className="back-link" onClick={() => navigate("/contracts")}><ArrowLeft size={15} /> Contracts</button>
-    <div className="page-heading"><div><div className="eyebrow">VALIDATED CONTRACT · VERSION {selected.version}</div><h1>{selected.name}</h1><p>Immutable YAML source and parsed quality rules.</p></div><span className="contract-valid"><ShieldCheck size={15} /> VALIDATED</span></div>
-    <div className="contract-detail-grid">
-      <section className="panel"><div className="panel-heading"><div><h2>Column rules</h2><p>{Object.keys(selected.spec.columns).length} fields · content hash {selected.content_hash.slice(0, 12)}</p></div><Braces size={17} color="#71817a" /></div>
-        <div className="contract-rules">{Object.entries(selected.spec.columns).map(([column, rule]) => <div className="contract-rule" key={column}><div className="rule-name"><strong>{column}</strong><span>{String(rule.type)}</span></div><div className="rule-options">{rule.nullable === false && <span className="rule-tag required">REQUIRED</span>}{rule.unique === true && <span className="rule-tag">UNIQUE</span>}{Array.isArray(rule.allowed_values) && <span className="rule-tag">{rule.allowed_values.length} ALLOWED VALUES</span>}{typeof rule.minimum === "number" && <span className="rule-tag">MIN {rule.minimum}</span>}{typeof rule.maximum === "number" && <span className="rule-tag">MAX {rule.maximum}</span>}{typeof rule.max_missing_pct === "number" && <span className="rule-tag">NULL ≤ {rule.max_missing_pct}%</span>}{typeof rule.regex === "string" && <span className="rule-tag">PATTERN</span>}</div>{Array.isArray(rule.allowed_values) && <small className="allowed-values">{rule.allowed_values.join(" · ")}</small>}</div>)}</div>
-        <div className="contract-meta"><div><span>MINIMUM ROWS</span><strong>{selected.spec.min_rows ?? "Not set"}</strong></div><div><span>MAXIMUM ROWS</span><strong>{selected.spec.max_rows ?? "Not set"}</strong></div><div><span>DUPLICATES</span><strong>{selected.spec.allow_duplicates ? "Allowed" : "Rejected"}</strong></div></div>
-      </section>
-      <section className="panel contract-source"><div className="panel-heading"><div><h2>Source YAML</h2><p>SHA-256 · {selected.content_hash.slice(0, 24)}…</p></div><button className="icon-button" onClick={() => void copySource()} aria-label="Copy YAML" title="Copy YAML">{copied ? <Check size={15} /> : <Clipboard size={15} />}</button></div><pre>{selected.content}</pre></section>
-    </div>
-  </>;
-
-  return <>
-    <div className="page-heading"><div><div className="eyebrow">DATA POLICIES</div><h1>Contracts</h1><p>Versioned YAML expectations applied by the quality gate.</p></div><span className="inventory-total"><FileText size={15} />{contracts.length} versions</span></div>
-    <div className="panel table-panel"><div className="table-head contract-columns"><span>CONTRACT</span><span>VERSION</span><span>COLUMNS</span><span>CREATED</span><span /></div>
-      {contracts.map((contract) => <Link key={contract.id} to={`/contracts/${encodeURIComponent(contract.name)}/versions/${contract.version}`} className="table-row contract-columns dataset-link"><span className="dataset-name"><span className="small-icon"><FileText size={15} /></span><span><strong>{contract.name}</strong><small>{contract.content_hash.slice(0, 14)}…</small></span></span><span className="table-value">v{contract.version}</span><span className="table-value">{Object.keys(contract.spec.columns).length} fields</span><span className="table-date">{new Date(contract.created_at).toLocaleDateString()}</span><ChevronRight size={16} className="row-chevron" /></Link>)}
-      {!contracts.length && <div className="blank-slate"><FileText size={22} /><strong>No contracts stored</strong><span>Seed the demo to register its customer data contract.</span></div>}
-    </div>
-  </>;
+  return name && version ? <ContractDetail name={name} version={Number(version)} /> : <ContractList />;
 }
