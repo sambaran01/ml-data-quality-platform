@@ -12,6 +12,7 @@ from app.models import (
     ContractRecord,
     DatasetRecord,
     DatasetVersionRecord,
+    DriftRunRecord,
     QualityRunRecord,
 )
 
@@ -164,3 +165,30 @@ class QualityRunRepository:
             .order_by(QualityRunRecord.created_at.desc(), QualityRunRecord.id)
         )
         return list(self.session.scalars(statement.limit(limit).offset(offset)))
+
+
+class DriftRunRepository:
+    """Persist numeric/categorical drift evidence for a version comparison."""
+
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(
+        self,
+        reference_version_id: UUID,
+        current_version_id: UUID,
+        drift_detected: bool,
+        details: list[dict],
+    ) -> DriftRunRecord:
+        record = DriftRunRecord(
+            reference_version_id=reference_version_id,
+            current_version_id=current_version_id,
+            drift_detected=drift_detected,
+            details=details,
+        )
+        self.session.add(record)
+        self.session.flush()
+        return record
+
+    def get(self, drift_run_id: UUID) -> DriftRunRecord | None:
+        return self.session.get(DriftRunRecord, drift_run_id)

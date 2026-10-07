@@ -131,3 +131,9 @@
 - **Why this design:** The union of categories preserves unseen values, and a dedicated missing bucket keeps null shifts visible.
 - **Key idea:** Base-2 Jensen-Shannon divergence is the mean KL divergence to the midpoint distribution and is bounded from 0 to 1.
 - **Verify:** Run `pytest backend/tests/unit/test_categorical_drift.py -q`.
+
+## Slice 3.4: References and drift persistence
+- **What it does:** Chooses an explicit pinned reference or the latest earlier version with a PASS run, then stores comparison details.
+- **Why this design:** A failed or warned version cannot silently become the automatic baseline; pinned baselines remain available for controlled comparisons.
+- **Key idea:** Automatic selection is the maximum prior dataset version whose persisted quality decision is `PASS`.
+- **Verify:** Run `pytest backend/tests/integration/test_drift_reference.py -q`; migration tests upgrade/downgrade `datagate_test`.

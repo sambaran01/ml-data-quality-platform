@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 3, task 3.3 complete
+- **Current slice / task:** Slice 3, task 3.4 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -28,14 +28,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 3.1 Hand-implemented numeric Population Stability Index
 - 3.2 SciPy KS test gated by both p-value and configured effect size
 - 3.3 Categorical Jensen-Shannon divergence with missing/unseen category handling
+- 3.4 Pinned/previous-healthy reference selection and persisted drift runs
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 3.4 Reference selection and drift persistence
-2. 3.5 Drift integration into scoring
-3. 3.6 Evidently development cross-check
+1. 3.5 Drift integration into scoring
+2. 3.6 Evidently development cross-check
+3. 4.1 Incident model and creation engine
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

@@ -115,3 +115,20 @@ class CheckResultRecord(Base):
     awarded_points: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
     possible_points: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
     quality_run: Mapped[QualityRunRecord] = relationship(back_populates="check_results")
+
+
+class DriftRunRecord(Base):
+    __tablename__ = "drift_runs"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    reference_version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("dataset_versions.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    current_version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("dataset_versions.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    drift_detected: Mapped[bool] = mapped_column(nullable=False)
+    details: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
