@@ -83,3 +83,9 @@
 - **Why this design:** UUID keys and foreign keys preserve relationships; Alembic records schema changes while SQLAlchemy models remain the application mapping.
 - **Key idea:** A dataset is stable identity, while each immutable dataset version carries its content hash and row count.
 - **Verify:** Run `alembic upgrade head` and `alembic downgrade base` with `DATABASE_URL` set to `datagate_test`.
+
+## Slice 2.2: Repositories
+- **What it does:** Centralizes database reads and writes for datasets, immutable versions, contracts, and quality runs.
+- **Why this design:** Repositories flush but do not commit, so a service can make related writes atomic in one transaction.
+- **Key idea:** Version allocation is `max(existing version) + 1`, protected by a unique `(identity, version)` constraint.
+- **Verify:** Run `pytest backend/tests/integration/test_repositories.py -q` against `datagate_test`.

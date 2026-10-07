@@ -3,7 +3,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
 ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(ROOT / ".env")
@@ -20,3 +24,27 @@ def integration_database_url() -> str:
     """Provide the guarded test-only connection URL to integration tests."""
     assert TEST_DATABASE_URL is not None
     return TEST_DATABASE_URL
+
+
+@pytest.fixture(scope="session")
+def integration_engine(integration_database_url: str):
+    """Provide a migrated engine after confirming its URL is the test database."""
+    config = Config(str(ROOT / "alembic.ini"))
+    command.upgrade(config, "head")
+    engine = create_engine(integration_database_url)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db_session(integration_engine):
+    """Roll each integration test back so test records never accumulate."""
+    connection = integration_engine.connect()
+    transaction = connection.begin()
+    session = Session(bind=connection, expire_on_commit=False)
+    try:
+        yield session
+    finally:
+        session.close()
+        transaction.rollback()
+        connection.close()
