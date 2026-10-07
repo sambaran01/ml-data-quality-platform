@@ -6,6 +6,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from dotenv import load_dotenv
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -46,5 +47,33 @@ def db_session(integration_engine):
         yield session
     finally:
         session.close()
+        transaction.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def api_client(integration_engine, tmp_path, monkeypatch):
+    """Keep committed HTTP requests visible within one rollback-only test transaction."""
+    from app.api.dependencies import get_db_session
+    from app.main import app
+
+    monkeypatch.setenv("OBJECT_STORAGE_PATH", str(tmp_path / "objects"))
+    connection = integration_engine.connect()
+    transaction = connection.begin()
+
+    def override_session():
+        with Session(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        ) as session:
+            yield session
+
+    app.dependency_overrides[get_db_session] = override_session
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        app.dependency_overrides.pop(get_db_session, None)
         transaction.rollback()
         connection.close()

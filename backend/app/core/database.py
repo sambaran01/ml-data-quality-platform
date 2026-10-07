@@ -1,6 +1,7 @@
 """Database engine construction and session lifecycle."""
 
 import os
+from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,3 +29,15 @@ def make_engine(url: str | None = None) -> Engine:
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     """Create request-scoped sessions bound to the supplied engine."""
     return sessionmaker(bind=engine, expire_on_commit=False)
+
+
+@lru_cache(maxsize=1)
+def get_engine() -> Engine:
+    """Return the process engine, created only when a request needs a DB."""
+    return make_engine()
+
+
+@lru_cache(maxsize=1)
+def get_session_factory() -> sessionmaker[Session]:
+    """Return the process session factory bound to the configured database."""
+    return make_session_factory(get_engine())

@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 2, task 2.3 complete
+- **Current slice / task:** Slice 2, task 2.4 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -22,14 +22,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 2.1 SQLAlchemy persistence models and reversible Alembic schema migration
 - 2.2 Transaction-neutral repositories with PostgreSQL integration tests
 - 2.3 ObjectStorage protocol and path-safe LocalStorage adapter
+- 2.4 Dataset registration, listing, lookup, deletion, and CSV version upload API
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 2.4 Dataset and version endpoints
-2. 2.5 Contract endpoints
-3. 2.6 Quality-run and quality-gate endpoints
+1. 2.5 Contract endpoints
+2. 2.6 Quality-run and quality-gate endpoints
+3. 3.1 Hand-implemented numeric PSI
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

@@ -95,3 +95,9 @@
 - **Why this design:** Services depend on logical object keys, leaving the adapter replaceable by S3 later.
 - **Key idea:** Resolve every key beneath the configured root before access; reject absolute paths and traversal segments.
 - **Verify:** Run `pytest backend/tests/unit/test_local_storage.py -q`.
+
+## Slice 2.4: Dataset API
+- **What it does:** Registers dataset identities and accepts CSV uploads as immutable numbered versions.
+- **Why this design:** Raw CSV request bodies avoid a multipart dependency; content is validated before storage and metadata is committed with the version.
+- **Key idea:** SHA-256 is computed over the exact uploaded bytes, while row count comes from parsing those bytes as CSV.
+- **Verify:** Start the API and `curl.exe -X POST http://127.0.0.1:8000/datasets -H "Content-Type: application/json" -d "{\"name\":\"demo\"}"`.
