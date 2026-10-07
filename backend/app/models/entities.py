@@ -132,3 +132,35 @@ class DriftRunRecord(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class IncidentRecord(Base):
+    __tablename__ = "incidents"
+    __table_args__ = (UniqueConstraint("active_dedup_key", name="uq_incidents_active_dedup_key"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    dataset_id: Mapped[UUID] = mapped_column(
+        ForeignKey("datasets.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    contract_id: Mapped[UUID] = mapped_column(
+        ForeignKey("contracts.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    first_quality_run_id: Mapped[UUID] = mapped_column(
+        ForeignKey("quality_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    latest_quality_run_id: Mapped[UUID] = mapped_column(
+        ForeignKey("quality_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    check_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    title: Mapped[str] = mapped_column(String(250), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    severity: Mapped[str] = mapped_column(String(20), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="OPEN")
+    occurrence_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    active_dedup_key: Mapped[str | None] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )

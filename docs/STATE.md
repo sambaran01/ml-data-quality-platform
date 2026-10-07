@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 3 complete
+- **Current slice / task:** Slice 4, task 4.1 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -31,14 +31,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 3.4 Pinned/previous-healthy reference selection and persisted drift runs
 - 3.5 Drift checks integrated into gate scoring and documented
 - 3.6 Evidently development cross-check and stable-versus-shifted drift demo
+- 4.1 Incident model and repeated-failure deduplication engine
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 4.1 Incident model and creation engine
-2. 4.2 Incident API and lifecycle
-3. 4.3 Outbox table and Postgres queue
+1. 4.2 Incident API and lifecycle
+2. 4.3 Outbox table and Postgres queue
+3. 4.4 Worker retries and dead-letter handling
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

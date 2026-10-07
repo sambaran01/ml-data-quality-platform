@@ -149,3 +149,9 @@
 - **Why this design:** Evidently is dev-only and independent; production behavior stays in the small, explainable drift library. The comparison tolerates different statistical tests.
 - **Key idea:** Compare drifted-column share, with an absolute tolerance of 0.25 rather than expecting PSI, KS, and chi-square to return identical statistics.
 - **Verify:** Run `python examples/drift_detection/run_demo.py` and `pytest backend/tests/unit/test_evidently_crosscheck.py -q`.
+
+## Slice 4.1: Incident creation and deduplication
+- **What it does:** Turns failed persisted checks into incidents and refreshes the active incident when the same dataset, contract, and check fail again.
+- **Why this design:** A unique nullable active key makes deduplication atomic in PostgreSQL; terminal incidents can later release the key without losing history.
+- **Key idea:** The key is `dataset_id:contract_id:check_name`; repeat observations increment `occurrence_count` and update the latest quality-run ID.
+- **Verify:** Run `pytest backend/tests/integration/test_incident_engine.py -q` against `datagate_test`.
