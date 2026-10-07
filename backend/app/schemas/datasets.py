@@ -29,3 +29,22 @@ class DatasetRead(BaseModel):
     description: str | None
     created_at: datetime
     versions: list[DatasetVersionRead] = Field(default_factory=list)
+
+
+class DistributionBin(BaseModel):
+    label: str
+    lower: float | None = None
+    upper: float | None = None
+    reference_count: int
+    current_count: int
+
+
+class DistributionComparison(BaseModel):
+    column: str
+    kind: str
+    reference_version_id: UUID | None
+    current_version_id: UUID
+    reference_sample_count: int
+    current_sample_count: int
+    truncated: bool
+    bins: list[DistributionBin]
