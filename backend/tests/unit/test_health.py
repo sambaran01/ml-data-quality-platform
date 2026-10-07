@@ -1,12 +1,17 @@
-from fastapi.testclient import TestClient
+import asyncio
 
 from app.main import app
-
-client = TestClient(app)
+from httpx import ASGITransport, AsyncClient
 
 
 def test_health_returns_healthy_status() -> None:
-    response = client.get("/health")
+    async def request_health() -> tuple[int, dict[str, str]]:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+            response = await client.get("/health")
+        return response.status_code, response.json()
 
-    assert response.status_code == 200
-    assert response.json() == {"status": "healthy"}
+    status_code, payload = asyncio.run(request_health())
+
+    assert status_code == 200
+    assert payload == {"status": "healthy"}
