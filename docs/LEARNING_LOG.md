@@ -101,3 +101,9 @@
 - **Why this design:** Raw CSV request bodies avoid a multipart dependency; content is validated before storage and metadata is committed with the version.
 - **Key idea:** SHA-256 is computed over the exact uploaded bytes, while row count comes from parsing those bytes as CSV.
 - **Verify:** Start the API and `curl.exe -X POST http://127.0.0.1:8000/datasets -H "Content-Type: application/json" -d "{\"name\":\"demo\"}"`.
+
+## Slice 2.5: Contract API
+- **What it does:** Accepts validated YAML, stores the exact source and SHA-256, and serves latest or pinned versions.
+- **Why this design:** Contract parsing is reused from the pure quality library; persistence adds a stored version without changing the source contract format.
+- **Key idea:** The content hash is over the exact UTF-8 source, so formatting changes deliberately produce a different revision hash.
+- **Verify:** POST YAML to `/contracts`, then GET `/contracts/{name}` or `/contracts/{name}/versions/{version}`.

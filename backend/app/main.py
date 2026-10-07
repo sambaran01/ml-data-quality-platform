@@ -2,10 +2,12 @@
 
 from fastapi import FastAPI
 
+from app.api.contracts import router as contracts_router
 from app.api.datasets import router as datasets_router
 
 app = FastAPI(title="ML Data Quality Gate")
 app.include_router(datasets_router)
+app.include_router(contracts_router)
 
 
 @app.get("/health")
