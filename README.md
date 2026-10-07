@@ -15,6 +15,8 @@ uvicorn app.main:app --app-dir backend --reload --env-file .env
 
 Visit `http://127.0.0.1:8000/health`. Integration tests are restricted to `datagate_test`.
 
+Run the outbox worker in a second terminal with `python -m app.workers.worker`; it polls for failed quality-run events, creates incidents, retries transient failures, and dead-letters exhausted events.
+
 Create a dataset, upload CSV bytes, submit a YAML contract, and request a gate result:
 
 ```powershell

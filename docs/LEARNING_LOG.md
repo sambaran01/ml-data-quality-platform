@@ -167,3 +167,9 @@
 - **Why this design:** The API never tries to send a message before committing; the worker can recover pending rows after a process restart.
 - **Key idea:** `quality_runs`, checks, and `outbox_events` are staged on one session, so a rollback removes all three and a commit exposes all three.
 - **Verify:** Run `pytest backend/tests/integration/test_outbox_queue.py -q` and inspect the blocked-run branch in the quality-gate route.
+
+## Slice 4.4: Worker retries and dead letters
+- **What it does:** Claims events with a lease, invokes a handler outside the claim transaction, then completes, retries, or dead-letters the event.
+- **Why this design:** Claiming commits before handler work, so a terminated worker leaves a recoverable lease instead of holding a database lock.
+- **Key idea:** Retry delay is `base_delay * 2 ** (attempt_count - 1)`; exhausted events are copied to `dead_letter_events` and marked `DEAD`.
+- **Verify:** Run `pytest backend/tests/integration/test_worker_retries.py -q` and start with `python -m app.workers.worker`.
