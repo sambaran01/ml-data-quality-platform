@@ -9,5 +9,6 @@ backend/tests/.pytest_tmp/
 .coverage
 htmlcov/
 local_data/
+.terraform/
 frontend/node_modules/
 frontend/dist/

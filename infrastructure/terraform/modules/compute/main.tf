@@ -1,21 +1,57 @@
-variable "name" { type = string }
-variable "region" { type = string }
-variable "vpc_id" { type = string }
-variable "public_subnet_ids" { type = list(string) }
-variable "private_subnet_ids" { type = list(string) }
-variable "alb_security_group_id" { type = string }
-variable "api_security_group_id" { type = string }
-variable "worker_security_group_id" { type = string }
-variable "image_tag" { type = string }
-variable "deploy_services" { type = bool }
-variable "api_cpu" { type = number }
-variable "api_memory" { type = number }
-variable "worker_cpu" { type = number }
-variable "worker_memory" { type = number }
-variable "bucket_arn" { type = string }
-variable "bucket_name" { type = string }
-variable "database_secret_arn" { type = string }
-variable "jwt_secret_arn" { type = string }
+variable "name" {
+  type = string
+}
+variable "region" {
+  type = string
+}
+variable "vpc_id" {
+  type = string
+}
+variable "public_subnet_ids" {
+  type = list(string)
+}
+variable "private_subnet_ids" {
+  type = list(string)
+}
+variable "alb_security_group_id" {
+  type = string
+}
+variable "api_security_group_id" {
+  type = string
+}
+variable "worker_security_group_id" {
+  type = string
+}
+variable "image_tag" {
+  type = string
+}
+variable "deploy_services" {
+  type = bool
+}
+variable "api_cpu" {
+  type = number
+}
+variable "api_memory" {
+  type = number
+}
+variable "worker_cpu" {
+  type = number
+}
+variable "worker_memory" {
+  type = number
+}
+variable "bucket_arn" {
+  type = string
+}
+variable "bucket_name" {
+  type = string
+}
+variable "database_secret_arn" {
+  type = string
+}
+variable "jwt_secret_arn" {
+  type = string
+}
 
 resource "aws_ecr_repository" "app" {
   name                 = var.name
