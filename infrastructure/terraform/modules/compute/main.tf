@@ -19,6 +19,7 @@ variable "jwt_secret_arn" { type = string }
 
 resource "aws_ecr_repository" "app" {
   name = var.name
+  force_delete = true
   image_tag_mutability = "IMMUTABLE"
   image_scanning_configuration { scan_on_push = true }
   encryption_configuration { encryption_type = "AES256" }

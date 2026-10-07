@@ -13,6 +13,10 @@ variable "bucket_name" {
   type = string
   description = "Globally unique lowercase S3 bucket name."
 }
+variable "force_bucket_destroy" { type = bool
+  default = false
+  description = "Deletes all current and previous S3 versions when destroying the dev stack."
+}
 variable "image_tag" { type = string
   default = "bootstrap"
 }
@@ -113,6 +117,7 @@ module "storage" {
   source = "../../modules/storage"
   name = "datagate-dev"
   bucket_name = var.bucket_name
+  force_destroy = var.force_bucket_destroy
 }
 module "database" {
   source = "../../modules/database"

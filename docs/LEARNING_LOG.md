@@ -83,3 +83,9 @@
 - **Why this design:** GitHub OIDC gives short-lived AWS role credentials, while separate roles and an environment reviewer gate separate publishing from deployment authority.
 - **Key idea:** OIDC trust is constrained by the JWT `sub` claim (repository/ref for ECR publishing, repository/environment for deployment); no static AWS key is stored in GitHub.
 - **Verify it yourself:** Inspect the workflow trigger, repository variables, role trust policy conditions, and `dev` environment reviewer setting before dispatching it.
+
+## 7.4 Cloud teardown and cost
+- **What it does:** Provides a guarded PowerShell teardown path and a resource-level estimate for running the dev stack continuously.
+- **Why this design:** The S3 data bucket requires an explicit destructive flag at teardown, while the remote state bucket stays outside the stack so Terraform can record that destruction.
+- **Key idea:** Hourly fixed costs dominate tiny dev stacks: NAT is `$0.045 x 730 = $32.85` before its public IPv4 address and per-GB processing, and the ALB also bills while idle.
+- **Verify it yourself:** Review the estimate and AWS Pricing Calculator, then use `scripts/terraform_destroy.ps1` only after confirming the selected AWS profile and typing `datagate-dev`.

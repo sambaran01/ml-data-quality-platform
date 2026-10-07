@@ -81,3 +81,7 @@ Measured on the repository owner's Windows development environment (Python 3.12;
 | 1,000,000 | 0.609 | 1,640,713 | 193.6 | PASS | duplicates |
 
 The million-row per-check profile identifies duplicate-row detection as the bottleneck; at 100K, short check timings can reorder between runs. Total latency scales close to linearly from 100K to 1M, with peak RSS below 200 MiB at 1M rows. These are a local baseline, not a cross-machine performance guarantee.
+
+## AWS dev deployment
+
+Terraform provisions the optional AWS dev stack. It uses OIDC for the manually dispatched ECR build and protected deployment job; see [the AWS release guide](docs/cloud-deploy.md) for GitHub settings and [the demo guide](docs/DEMO.md#aws-dev-infrastructure) for bootstrap, cost estimates, and teardown. The default always-on stack is estimated at roughly $95-$110/month in us-east-1, above the project's $50 budget, so deploy for a short demo window and destroy it afterward.
