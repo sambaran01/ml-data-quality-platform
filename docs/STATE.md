@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 3, task 3.5 complete
+- **Current slice / task:** Slice 3 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -30,14 +30,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 3.3 Categorical Jensen-Shannon divergence with missing/unseen category handling
 - 3.4 Pinned/previous-healthy reference selection and persisted drift runs
 - 3.5 Drift checks integrated into gate scoring and documented
+- 3.6 Evidently development cross-check and stable-versus-shifted drift demo
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 3.6 Evidently development cross-check and drift demo
-2. 4.1 Incident model and creation engine
-3. 4.2 Incident API and lifecycle
+1. 4.1 Incident model and creation engine
+2. 4.2 Incident API and lifecycle
+3. 4.3 Outbox table and Postgres queue
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -56,6 +57,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - psycopg[binary]: PostgreSQL 18 connectivity without a system driver install
 - python-dotenv: load local DATABASE_URL configuration for the API and migrations
 - SciPy: two-sample Kolmogorov-Smirnov testing for numeric drift
+- Evidently (dev only): independent data-drift cross-check in tests
 
 ## Known bugs / TODOs
 - `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.

@@ -143,3 +143,9 @@
 - **Why this design:** Drift remains a separate pure comparison library; the service reads stored bytes and supplies the drift check to the same transparent scorer.
 - **Key idea:** The configured drift check receives 10 of 100 score points; with no baseline, it is explicitly marked skipped and earns its full weight.
 - **Verify:** Gate a second dataset version after the first has a `PASS` run and inspect the drift item in its saved quality run.
+
+## Slice 3.6: Drift cross-check and demo
+- **What it does:** Cross-checks strong-shift detection against Evidently and demonstrates stable versus shifted inputs through the same weighted scorer.
+- **Why this design:** Evidently is dev-only and independent; production behavior stays in the small, explainable drift library. The comparison tolerates different statistical tests.
+- **Key idea:** Compare drifted-column share, with an absolute tolerance of 0.25 rather than expecting PSI, KS, and chi-square to return identical statistics.
+- **Verify:** Run `python examples/drift_detection/run_demo.py` and `pytest backend/tests/unit/test_evidently_crosscheck.py -q`.

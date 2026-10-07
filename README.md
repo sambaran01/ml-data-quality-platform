@@ -40,4 +40,6 @@ dq check --data datasets/fixtures/corrupted.csv --contract contracts/customer_da
 
 Run `python examples/ml_pipeline/run_demo.py` to compare the healthy and corrupted training metrics and see the gate stop the protected training path.
 
+Run `python examples/drift_detection/run_demo.py` to compare the normal fixture with itself and with the distribution-shift fixture, including PSI, KS, Jensen-Shannon divergence, and the gate score.
+
 The target demo trains a small scikit-learn model on healthy customer data, shows how corrupted data damages its results, and demonstrates the gate blocking that data.
