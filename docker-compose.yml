@@ -1,20 +1,134 @@
 services:
   db:
-    image: postgres:16-alpine
-    restart: unless-stopped
+    image: postgres:18-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-quality_gate}
-      POSTGRES_USER: ${POSTGRES_USER:-quality_gate}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      POSTGRES_DB: datagate
+      POSTGRES_USER: datagate
+      POSTGRES_PASSWORD: ${COMPOSE_DB_PASSWORD:-datagate_dev}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U datagate -d datagate"]
       interval: 5s
       timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    cpus: 0.6
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    environment: &backend_environment
+      DATABASE_URL: postgresql+psycopg://datagate:${COMPOSE_DB_PASSWORD:-datagate_dev}@db:5432/datagate
+      OBJECT_STORAGE_PATH: /app/local_data/objects
+      SLACK_WEBHOOK_URL: ""
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 512m
+    cpus: 0.5
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      <<: *backend_environment
+    ports:
+      - "8000:8000"
+    volumes:
+      - object_data:/app/local_data/objects
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
       retries: 5
+    mem_limit: 768m
+    cpus: 1.0
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    command: ["python", "-m", "app.workers.worker"]
+    environment:
+      <<: *backend_environment
+      WORKER_POLL_SECONDS: "2"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from app.core.database import get_engine; get_engine().connect().close()"
+      interval: 20s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    mem_limit: 512m
+    cpus: 0.5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 128m
+    cpus: 0.25
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    profiles: [monitoring]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=3d"]
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 192m
+    cpus: 0.35
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      prometheus:
+        condition: service_started
+    mem_limit: 256m
+    cpus: 0.4
 
 volumes:
   postgres_data:
+  object_data:
+  grafana_data:

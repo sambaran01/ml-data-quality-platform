@@ -29,3 +29,9 @@
 - **Why this design:** The seeder behaves like a real pipeline client; it does not write directly to database tables or bypass the outbox worker.
 - **Key idea:** v1 establishes a healthy reference; v2 is compared with that baseline and blocks; v3 returns to the healthy distribution, then resolves the incident with an audited transition.
 - **Verify it yourself:** Start API and worker, run `python examples/dashboard/seed_demo.py`, then inspect `/datasets`, `/incidents`, and `/contracts` in the UI.
+
+## 6.1 Lightweight Compose stack
+- **What it does:** Builds a slim Python API/worker image and a Node-built static frontend, then starts them with an isolated Postgres and one-shot migration job.
+- **Why this design:** Compose service URLs use the internal `db` network and the database publishes no host port, preserving the owner's native PostgreSQL service.
+- **Key idea:** `depends_on` health/completion conditions form the startup chain: healthy DB → successful migration → healthy API → frontend.
+- **Verify it yourself:** `docker compose up --build`, then check `http://localhost:8000/health` and `http://localhost:5173`.

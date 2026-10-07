@@ -51,3 +51,7 @@ npm run dev
 ```
 
 The overview, dataset detail, incident history, and contract source can all be opened from the left navigation and linked rows. Seeded records are retained in the local database; rerunning the seeder creates another uniquely named demo dataset.
+
+## Container stack
+
+With Docker Desktop running, `docker compose up --build` starts the isolated Postgres, migration job, API, worker, and frontend. The container database does not publish host port 5432 and does not read the host `.env` database URLs. Open `http://localhost:5173`; API health is at `http://localhost:8000/health`. Load data into the container database with `docker compose exec api python examples/dashboard/seed_demo.py`, then stop the stack with `docker compose down`. Add `--profile monitoring` to include Prometheus and Grafana.

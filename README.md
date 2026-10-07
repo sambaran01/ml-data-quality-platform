@@ -34,6 +34,24 @@ Invoke-RestMethod -Uri "$base/quality-runs/$($gate.run_id)"
 
 Run checks with `pytest -q` and `ruff check .`.
 
+## Docker Compose
+
+Docker Desktop starts an isolated Postgres container for this stack. It does not publish port 5432, so native development Postgres remains untouched. Compose services receive an explicit internal `db:5432` URL and do not inherit the host `.env` database URLs.
+
+From the repository root, start the API, worker, database, migration job, and static frontend together:
+
+```powershell
+docker compose up --build
+```
+
+Open `http://localhost:5173`; API health is at `http://localhost:8000/health`. To seed the isolated container database, run this from another terminal:
+
+```powershell
+docker compose exec api python examples/dashboard/seed_demo.py
+```
+
+Stop containers with `docker compose down`. Named data volumes remain for the next run; add `-v` only when intentionally deleting local container data. Prometheus and Grafana are opt-in with `docker compose --profile monitoring up --build` (ports 9090 and 3000).
+
 ## Core quality gate demo
 
 Generate the deterministic customer fixtures with `python datasets/generate.py`. The seven CSVs are written to `datasets/fixtures/`.

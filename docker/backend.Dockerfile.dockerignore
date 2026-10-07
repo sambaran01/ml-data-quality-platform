@@ -1,0 +1,12 @@
+.git
+.venv
+frontend
+local_data
+node_modules
+*.pyc
+__pycache__
+.pytest_cache
+.ruff_cache
+.env
+.env.*
+!.env.example

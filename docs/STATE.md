@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 5.5 complete
+- **Current slice / task:** Slice 6.1 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -40,12 +40,12 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 4.7 Crash recovery and end-to-end incident resilience tests
 
 ## In progress
-- Slice 5 dashboard and frontend
+- Slice 6 operations hardening
 
 ## Next 3 tasks
-1. Slice 6.1 lightweight local Compose stack
-2. Slice 6.2 Prometheus metrics and Grafana dashboard
-3. Slice 6.3 structured logs with request/run IDs
+1. Slice 6.2 Prometheus metrics and Grafana dashboard
+2. Slice 6.3 structured logs with request/run IDs
+3. Slice 6.4 JWT auth with roles
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -71,7 +71,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 ## Known bugs / TODOs
 - `requirements.txt` is stale relative to `pyproject.toml`; regenerate it with the project's chosen lock/export workflow.
 - FastAPI's Starlette TestClient emits an upstream httpx deprecation warning; tests still pass.
-- Slice 0 health test passed as part of the full pytest run; Docker Compose startup was not exercised.
+- Slice 0 health test passed as part of the full pytest run; Slice 6.1 Compose smoke test passed. Docker volumes remain for subsequent local use; containers were stopped with `docker compose down`.
 
 ## Open questions
 (none)
