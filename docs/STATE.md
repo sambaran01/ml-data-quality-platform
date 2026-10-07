@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 6.4 complete
+- **Current slice / task:** Slice 6.5 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -48,9 +48,9 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 6 operations hardening
 
 ## Next 3 tasks
-1. Slice 6.5 benchmarks at 10K, 100K, and 1M rows
-2. Slice 6.6 Polars/DuckDB decision ADR
-3. Slice 7.1 cloud infrastructure plan
+1. Slice 6.6 Polars/DuckDB decision ADR
+2. Slice 7.1 cloud infrastructure plan
+3. Slice 7.2 S3Storage adapter
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -71,6 +71,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - SciPy: two-sample Kolmogorov-Smirnov testing for numeric drift
 - prometheus-client: API and worker metrics exposition, histograms, counters, and persisted-state gauges
 - PyJWT: short-lived signed bearer tokens for Admin, Engineer, and Viewer route authorization
+- psutil (dev only): cross-platform process RSS sampling in the runnable quality-engine benchmark
 - Evidently (dev only): independent data-drift cross-check in tests
 - React, React DOM, React Router, TypeScript, Vite, Tailwind CSS, and Recharts: typed dashboard, navigation, and quality/drift visualizations
 - Lucide React: consistent accessible interface icons
@@ -80,6 +81,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - FastAPI's Starlette TestClient emits an upstream httpx deprecation warning; tests still pass.
 - Slice 6.1 Compose smoke test and Slice 6.2 monitoring-profile scrape/dashboard checks passed. Docker volumes remain for subsequent local use; all containers were stopped with `docker compose --profile monitoring down`.
 - JWT roles are carried in 30-minute signed tokens; a role or active-state change takes effect for new logins, while existing tokens expire within 30 minutes.
+- The pandas quality engine processed the 1M-row benchmark in 0.638 seconds at 193.6 MiB peak RSS; duplicate-row detection was the slowest check at 100K and 1M.
 
 ## Open questions
 (none)

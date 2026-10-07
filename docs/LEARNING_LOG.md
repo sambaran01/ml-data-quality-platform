@@ -53,3 +53,9 @@
 - **Why this design:** Short-lived signed claims avoid opening a second database transaction during authorization; a database-backed token denylist was deferred as unnecessary for this local single-user demo.
 - **Key idea:** The server verifies HS256 signature, expiry, subject UUID, and role before matching the role against the route policy; password checks use constant-time digest comparison.
 - **Verify it yourself:** Create an Admin with `python scripts/create_admin.py admin`, sign in through `/auth/login`, then try a dataset write as Viewer and Engineer.
+
+## 6.5 Quality-engine benchmarks
+- **What it does:** Runs the configured in-memory pandas checks and scoring on deterministic 10K, 100K, and 1M row frames in isolated subprocesses.
+- **Why this design:** Fresh processes make RSS comparable between sizes, and generating the frame before timing keeps storage and API costs out of the engine measurement.
+- **Key idea:** Throughput is `rows / elapsed_seconds`; peak RSS includes the resident input frame, and a separate diagnostic pass identifies the slowest individual check.
+- **Verify it yourself:** Run `python scripts/benchmark_quality.py`; the script prints the current machine's results as a Markdown table.

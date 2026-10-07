@@ -35,7 +35,7 @@ Mako==1.4.3
 markdown-it-py==4.2.0
 MarkupSafe==3.0.4
 mdurl==0.1.2
--e git+https://github.com/sambaran01/ml-data-quality-platform.git@66a079f85bce3015e9b891340015b028f289ae2b#egg=ml_data_quality_platform
+-e git+https://github.com/sambaran01/ml-data-quality-platform.git@1c57cfd4e0a6405231e05a09d69e31754358f328#egg=ml_data_quality_platform
 msgspec==0.22.0
 multidict==7.0.0
 multipart==2.0.1
@@ -53,6 +53,7 @@ pluggy==1.6.0
 polyfactory==3.3.0
 prometheus_client==0.26.0
 protobuf==7.36.2
+psutil==7.2.2
 psycopg==3.3.6
 psycopg-binary==3.3.6
 pyarrow==25.0.1

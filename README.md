@@ -67,3 +67,17 @@ Run `python examples/ml_pipeline/run_demo.py` to compare the healthy and corrupt
 Run `python examples/drift_detection/run_demo.py` to compare the normal fixture with itself and with the distribution-shift fixture, including PSI, KS, Jensen-Shannon divergence, and the gate score.
 
 The target demo trains a small scikit-learn model on healthy customer data, shows how corrupted data damages its results, and demonstrates the gate blocking that data.
+
+## Quality engine benchmark
+
+Run `python scripts/benchmark_quality.py` to benchmark the in-memory pandas quality engine at 10K, 100K, and 1M rows. Each size runs in a fresh subprocess on deterministic four-column data. Latency covers the eight configured checks plus scoring, but excludes Python startup, input generation, CSV I/O, drift comparison, and persistence. Peak RSS includes the resident input frame and Python process baseline; per-check timings are sampled separately to name the slowest check.
+
+Measured on the repository owner's Windows development environment (Python 3.12; fixed seed 2026):
+
+| Rows | Latency (s) | Rows/sec | Peak RSS (MiB) | Decision | Slowest check* |
+|---:|---:|---:|---:|:---|:---|
+| 10,000 | 0.010 | 979,336 | 88.4 | PASS | type |
+| 100,000 | 0.064 | 1,558,863 | 95.6 | PASS | type |
+| 1,000,000 | 0.609 | 1,640,713 | 193.6 | PASS | duplicates |
+
+The million-row per-check profile identifies duplicate-row detection as the bottleneck; at 100K, short check timings can reorder between runs. Total latency scales close to linearly from 100K to 1M, with peak RSS below 200 MiB at 1M rows. These are a local baseline, not a cross-machine performance guarantee.
