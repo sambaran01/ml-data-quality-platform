@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 7.2 complete
+- **Current slice / task:** Slice 7.3 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -50,8 +50,8 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 7 cloud foundation
 
 ## Next 3 tasks
-1. Slice 7.3 CI image build and manual-approval deploy
-2. Slice 7.4 teardown guide and cost estimate
+1. Slice 7.4 teardown guide and cost estimate
+2. Owner review of AWS role policies before first deploy
 3. Cloud deployment walkthrough after owner review
 
 ## Decisions
@@ -88,6 +88,7 @@ Updated by the agent at the end of every task. Keep it short and current.
 - ADR-009 defers Polars/DuckDB: pandas completed the 1M-row benchmark in 0.609 seconds at 193.6 MiB peak RSS; candidate engines were not separately benchmarked.
 - Terraform CLI is not installed in this environment, so `terraform fmt` and `terraform init -backend=false && terraform validate` could not be run for task 7.1.
 - Pytest needs `--basetemp=.pytest-tmp` because the default Windows temp path is outside the writable workspace. Targeted storage tests pass (15); the full suite stalls during collection / the first HTTP health test in this execution environment and was interrupted.
+- Slice 7.3 uses OIDC with separate ECR-push and protected-environment deploy roles; required GitHub variables and trust claims are documented in `docs/cloud-deploy.md`.
 
 ## Open questions
 (none)

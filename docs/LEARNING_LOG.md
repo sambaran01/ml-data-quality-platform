@@ -77,3 +77,9 @@
 - **Why this design:** The AWS client is constructed only when the S3 backend is selected, and it uses the standard AWS credential chain rather than passing credentials through application code.
 - **Key idea:** Both adapters enforce identical logical key rules and treat reads/deletes of absent keys consistently (`FileNotFoundError` and `False`).
 - **Verify it yourself:** Run `.venv/Scripts/python.exe -m pytest -q --basetemp=.pytest-tmp backend/tests/unit/test_storage_adapters.py backend/tests/unit/test_local_storage.py`.
+
+## 7.3 Manual OIDC release
+- **What it does:** Publishes a commit-tagged backend image only when manually dispatched, then pauses for environment approval before applying the ECS image update.
+- **Why this design:** GitHub OIDC gives short-lived AWS role credentials, while separate roles and an environment reviewer gate separate publishing from deployment authority.
+- **Key idea:** OIDC trust is constrained by the JWT `sub` claim (repository/ref for ECR publishing, repository/environment for deployment); no static AWS key is stored in GitHub.
+- **Verify it yourself:** Inspect the workflow trigger, repository variables, role trust policy conditions, and `dev` environment reviewer setting before dispatching it.
