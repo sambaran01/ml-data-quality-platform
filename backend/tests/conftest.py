@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 import yaml
+from app.drift.config import DriftConfig
 from app.quality.config import QualityConfig
 from app.quality.contracts import ContractSpec, parse_contract_yaml
 
@@ -35,3 +36,9 @@ def contract() -> ContractSpec:
 def quality_config() -> QualityConfig:
     source = (ROOT / "config" / "quality.yaml").read_text(encoding="utf-8")
     return QualityConfig.model_validate(yaml.safe_load(source))
+
+
+@pytest.fixture
+def drift_config() -> DriftConfig:
+    source = (ROOT / "config" / "drift.yaml").read_text(encoding="utf-8")
+    return DriftConfig.model_validate(yaml.safe_load(source))

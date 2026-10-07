@@ -15,7 +15,7 @@ def test_scoring_is_deterministic_and_explains_every_check(
 
     assert healthy_gate.score == 100
     assert healthy_gate.decision == "PASS"
-    assert first_bad_gate.score == second_bad_gate.score == 40
+    assert first_bad_gate.score == second_bad_gate.score == 50
     assert first_bad_gate.decision == "BLOCK"
     assert len(first_bad_gate.reasons) == len(quality_config.check_weights)
     assert all("points" in reason for reason in first_bad_gate.reasons)

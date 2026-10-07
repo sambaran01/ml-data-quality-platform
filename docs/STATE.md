@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 3, task 3.4 complete
+- **Current slice / task:** Slice 3, task 3.5 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -29,14 +29,15 @@ Updated by the agent at the end of every task. Keep it short and current.
 - 3.2 SciPy KS test gated by both p-value and configured effect size
 - 3.3 Categorical Jensen-Shannon divergence with missing/unseen category handling
 - 3.4 Pinned/previous-healthy reference selection and persisted drift runs
+- 3.5 Drift checks integrated into gate scoring and documented
 
 ## In progress
 (none)
 
 ## Next 3 tasks
-1. 3.5 Drift integration into scoring
-2. 3.6 Evidently development cross-check
-3. 4.1 Incident model and creation engine
+1. 3.6 Evidently development cross-check and drift demo
+2. 4.1 Incident model and creation engine
+3. 4.2 Incident API and lifecycle
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

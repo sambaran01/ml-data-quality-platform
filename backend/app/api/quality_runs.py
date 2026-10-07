@@ -9,16 +9,19 @@ from sqlalchemy.orm import Session
 
 from app.adapters.storage import ObjectStorage
 from app.api.dependencies import get_db_session, get_object_storage
+from app.drift.reference import select_reference_version
 from app.models import QualityRunRecord
 from app.quality.scoring import GateResult
 from app.repositories.records import (
     ContractRepository,
     DatasetVersionRepository,
+    DriftRunRepository,
     QualityRunRepository,
 )
 from app.schemas.quality_runs import QualityGateRequest, QualityRunRead
 from app.services.quality_gate import (
     evaluate_stored_dataset,
+    load_drift_config,
     load_quality_config,
     persistable_check_results,
 )
@@ -47,9 +50,25 @@ def run_quality_gate(
             if contract is None:
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "Contract not found")
             try:
+                reference_version = select_reference_version(
+                    session,
+                    dataset_version.id,
+                    payload.pinned_reference_version_id,
+                )
+            except LookupError as exc:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+            try:
                 config = load_quality_config()
-                gate, results = evaluate_stored_dataset(
-                    storage, dataset_version.storage_key, contract.content, config
+                drift_config = load_drift_config()
+                gate, results, drift_assessment = evaluate_stored_dataset(
+                    storage,
+                    dataset_version.storage_key,
+                    contract.content,
+                    config,
+                    drift_config,
+                    reference_version.storage_key if reference_version else None,
                 )
             except FileNotFoundError as exc:
                 raise HTTPException(
@@ -69,6 +88,13 @@ def run_quality_gate(
                 check_results=persistable_check_results(results, config),
                 run_id=UUID(gate.run_id),
             )
+            if reference_version is not None and drift_assessment is not None:
+                DriftRunRepository(session).add(
+                    reference_version_id=reference_version.id,
+                    current_version_id=dataset_version.id,
+                    drift_detected=drift_assessment.drift_detected,
+                    details=drift_assessment.details,
+                )
             response = gate.model_copy(update={"run_id": str(record.id)})
     except HTTPException:
         raise

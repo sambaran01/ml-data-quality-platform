@@ -137,3 +137,9 @@
 - **Why this design:** A failed or warned version cannot silently become the automatic baseline; pinned baselines remain available for controlled comparisons.
 - **Key idea:** Automatic selection is the maximum prior dataset version whose persisted quality decision is `PASS`.
 - **Verify:** Run `pytest backend/tests/integration/test_drift_reference.py -q`; migration tests upgrade/downgrade `datagate_test`.
+
+## Slice 3.5: Drift scoring
+- **What it does:** Adds per-column drift evidence as a weighted gate check and persists it with the quality run and drift comparison.
+- **Why this design:** Drift remains a separate pure comparison library; the service reads stored bytes and supplies the drift check to the same transparent scorer.
+- **Key idea:** The configured drift check receives 10 of 100 score points; with no baseline, it is explicitly marked skipped and earns its full weight.
+- **Verify:** Gate a second dataset version after the first has a `PASS` run and inspect the drift item in its saved quality run.

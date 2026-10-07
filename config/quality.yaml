@@ -1,12 +1,13 @@
 check_weights:
   schema: 5
   type: 5
-  missingness: 25
-  range: 25
+  missingness: 20
+  range: 20
   categorical: 20
   duplicates: 5
   uniqueness: 5
   row_count: 10
+  drift: 10
 critical_thresholds:
   schema: 1
   type: 1

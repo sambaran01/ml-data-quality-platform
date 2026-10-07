@@ -20,6 +20,20 @@ def score_results(results: list[CheckResult], config: QualityConfig) -> GateResu
     """Apply configured check weights and keep each contribution visible to callers."""
     result_names = {result.check_name for result in results}
     expected_names = set(config.check_weights)
+    if expected_names - result_names == {"drift"}:
+        results = [
+            *results,
+            CheckResult(
+                check_name="drift",
+                status="PASS",
+                severity="INFO",
+                expected="reference dataset",
+                observed="not supplied",
+                affected_columns=[],
+                message="Drift comparison skipped because no reference dataset was supplied.",
+            ),
+        ]
+    result_names = {result.check_name for result in results}
     if result_names != expected_names:
         missing = sorted(expected_names - result_names)
         unexpected = sorted(result_names - expected_names)

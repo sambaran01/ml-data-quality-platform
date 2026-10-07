@@ -34,7 +34,13 @@ def test_quality_gate_reads_storage_and_persists_queryable_results(api_client) -
     stored_run = stored.json()
     assert stored_run["dataset_version_id"] == clean_version["id"]
     assert stored_run["contract_id"] == contract["id"]
-    assert len(stored_run["check_results"]) == 8
+    assert len(stored_run["check_results"]) == 9
+    assert (
+        next(item for item in stored_run["check_results"] if item["check_name"] == "drift")[
+            "status"
+        ]
+        == "PASS"
+    )
     assert stored_run["check_results"][0]["possible_points"] == "5.00"
     assert api_client.get("/quality-runs").json()[0]["id"] == gate_result["run_id"]
 
@@ -56,6 +62,9 @@ def test_quality_gate_reads_storage_and_persists_queryable_results(api_client) -
         ]
         == "FAIL"
     )
+    drift_runs = [item for item in blocked_run["check_results"] if item["check_name"] == "drift"]
+    assert len(drift_runs) == 1
+    assert "Distribution change" in drift_runs[0]["message"]
     assert api_client.delete(f"/datasets/{dataset['id']}").status_code == 409
 
 

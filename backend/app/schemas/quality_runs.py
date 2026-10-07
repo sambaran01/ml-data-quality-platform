@@ -12,6 +12,7 @@ class QualityGateRequest(BaseModel):
     dataset_version_id: UUID
     contract_name: str = Field(min_length=1, max_length=200)
     contract_version: int | None = Field(default=None, ge=1)
+    pinned_reference_version_id: UUID | None = None
 
 
 class CheckResultRead(BaseModel):
