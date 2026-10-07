@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 6.2 complete
+- **Current slice / task:** Slice 6.3 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -46,9 +46,9 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 6 operations hardening
 
 ## Next 3 tasks
-1. Slice 6.3 structured logs with request/run IDs
-2. Slice 6.4 JWT auth with roles
-3. Slice 6.5 benchmarks at 10K, 100K, and 1M rows
+1. Slice 6.4 JWT auth with roles
+2. Slice 6.5 benchmarks at 10K, 100K, and 1M rows
+3. Slice 6.6 Polars/DuckDB decision ADR
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)

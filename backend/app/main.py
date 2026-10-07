@@ -1,6 +1,8 @@
 """HTTP application entry point."""
 
+import logging
 from time import perf_counter
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,7 +14,12 @@ from app.api.datasets import router as datasets_router
 from app.api.incidents import router as incidents_router
 from app.api.quality_runs import router as quality_runs_router
 from app.core.database import get_session_factory
+from app.core.log_context import request_id_context, run_id_context
+from app.core.logging import configure_json_logging
 from app.metrics import HTTP_DURATION, HTTP_REQUESTS, refresh_database_gauges
+
+configure_json_logging()
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="ML Data Quality Gate")
 app.add_middleware(
@@ -26,12 +33,19 @@ app.add_middleware(
 
 @app.middleware("http")
 async def collect_http_metrics(request: Request, call_next):
-    """Measure requests with route templates to avoid unbounded path labels."""
+    """Measure requests and attach bounded correlation IDs to logs and responses."""
     started = perf_counter()
     status_code = 500
     try:
+        request_id = str(UUID(request.headers.get("X-Request-ID", "")))
+    except ValueError:
+        request_id = str(uuid4())
+    request_token = request_id_context.set(request_id)
+    run_token = run_id_context.set("-")
+    try:
         response = await call_next(request)
         status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
         return response
     finally:
         route = request.scope.get("route")
@@ -39,6 +53,17 @@ async def collect_http_metrics(request: Request, call_next):
         if path != "/metrics":
             HTTP_DURATION.labels(request.method, path).observe(perf_counter() - started)
             HTTP_REQUESTS.labels(request.method, path, str(status_code)).inc()
+        logger.info(
+            "request completed",
+            extra={
+                "request_id": request_id,
+                "http_method": request.method,
+                "http_path": path,
+                "status_code": status_code,
+            },
+        )
+        run_id_context.reset(run_token)
+        request_id_context.reset(request_token)
 
 
 app.include_router(dashboard_router)

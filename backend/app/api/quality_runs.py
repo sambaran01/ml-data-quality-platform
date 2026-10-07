@@ -1,5 +1,6 @@
 """Persisted quality-run reads and the pipeline quality gate endpoint."""
 
+import logging
 from decimal import Decimal
 from uuid import UUID
 
@@ -29,6 +30,7 @@ from app.services.quality_gate import (
 )
 
 router = APIRouter(tags=["quality runs"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("/pipeline/quality-gate", response_model=GateResult)
@@ -109,6 +111,10 @@ def run_quality_gate(
     QUALITY_RUNS.labels(response.decision).inc()
     if response.decision == "BLOCK":
         QUALITY_FAILURES.inc()
+    logger.info(
+        "quality gate completed",
+        extra={"run_id": response.run_id, "decision": response.decision},
+    )
     return response
 
 

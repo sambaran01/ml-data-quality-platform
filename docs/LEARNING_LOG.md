@@ -41,3 +41,9 @@
 - **Why this design:** Counters and histograms are process-local, while queue depth and active incidents are queried from PostgreSQL on scrape so multiple processes do not invent divergent gauge state.
 - **Key idea:** Histogram buckets support quantiles (such as p95 latency); counters are queried as rates, and persisted gauges report the current count of PENDING/PROCESSING events and OPEN/ACKNOWLEDGED incidents.
 - **Verify it yourself:** Start the monitoring profile, run the demo seeder, then inspect `http://localhost:3000/d/datagate-ops/datagate-operations`.
+
+## 6.3 Structured logs and correlation IDs
+- **What it does:** Writes one JSON object per log event and carries request IDs through HTTP handling and run IDs through gate/worker events.
+- **Why this design:** Context variables keep identifiers scoped to concurrent requests without threading them through every function signature; hosts can still install their own logging handlers.
+- **Key idea:** A correlation ID joins records across a request or event path; request IDs are validated UUIDs, while run IDs come from persisted gate results or the outbox payload.
+- **Verify it yourself:** Call `/health` with `X-Request-ID`, inspect the echoed response header, and parse the JSON request log for that identifier.

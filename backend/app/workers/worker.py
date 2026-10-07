@@ -7,6 +7,7 @@ import time
 
 from app.adapters.notifier import notifier_from_environment
 from app.core.database import get_session_factory
+from app.core.logging import configure_json_logging
 from app.workers.handlers import handle_quality_run_failed
 from app.workers.processor import process_one
 
@@ -18,7 +19,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="process at most one event")
     args = parser.parse_args()
-    logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+    configure_json_logging(os.getenv("LOG_LEVEL", "INFO"))
     factory = get_session_factory()
     notifier = notifier_from_environment()
 
