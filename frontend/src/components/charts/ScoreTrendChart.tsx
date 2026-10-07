@@ -31,7 +31,6 @@ export default function ScoreTrendChart({ points, passMinimum, blockBelow, incid
         <pattern id="warn-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2 M0 8L8 0 M6 10L10 6" stroke="var(--color-orange)" strokeWidth="1" /></pattern>
         <pattern id="block-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2 M0 8L8 0 M6 10L10 6" stroke="var(--color-white)" strokeWidth="1" /></pattern>
       </defs>
-      <rect x={PLOT.left} y={PLOT.top} width={PLOT.right - PLOT.left} height={y(passMinimum) - PLOT.top} fill="var(--color-white-05)" />
       <rect x={PLOT.left} y={y(passMinimum)} width={PLOT.right - PLOT.left} height={y(blockBelow) - y(passMinimum)} fill="url(#warn-hatch)" />
       <rect x={PLOT.left} y={y(blockBelow)} width={PLOT.right - PLOT.left} height={PLOT.bottom - y(blockBelow)} fill="url(#block-hatch)" />
       {ticks.map((tick) => <g key={tick}>
