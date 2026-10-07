@@ -2,7 +2,7 @@
 
 Updated by the agent at the end of every task. Keep it short and current.
 
-- **Current slice / task:** Slice 6.5 complete
+- **Current slice / task:** Slice 6.6 complete
 - **Last updated:** 2026-10-07
 
 ## Owner context
@@ -43,14 +43,16 @@ Updated by the agent at the end of every task. Keep it short and current.
 - Slice 6.2 Prometheus instrumentation and provisioned Grafana operations dashboard
 - Slice 6.3 Structured JSON logs with request and run correlation IDs
 - Slice 6.4 JWT login, role-protected mutations, admin/role bootstrap script, and user migration
+- Slice 6.5 Reproducible 10K/100K/1M quality-engine benchmark with throughput, latency, RSS, and bottleneck results
+- Slice 6.6 ADR-009 defers Polars and DuckDB based only on measured 6.5 results
 
 ## In progress
 - Slice 6 operations hardening
 
 ## Next 3 tasks
-1. Slice 6.6 Polars/DuckDB decision ADR
-2. Slice 7.1 cloud infrastructure plan
-3. Slice 7.2 S3Storage adapter
+1. Slice 7.1 Terraform cloud infrastructure plan
+2. Slice 7.2 S3Storage adapter
+3. Slice 7.3 CI image build and manual-approval deploy
 
 ## Decisions
 - ADR-001 to ADR-008 accepted (see AGENTS.md)
@@ -81,7 +83,8 @@ Updated by the agent at the end of every task. Keep it short and current.
 - FastAPI's Starlette TestClient emits an upstream httpx deprecation warning; tests still pass.
 - Slice 6.1 Compose smoke test and Slice 6.2 monitoring-profile scrape/dashboard checks passed. Docker volumes remain for subsequent local use; all containers were stopped with `docker compose --profile monitoring down`.
 - JWT roles are carried in 30-minute signed tokens; a role or active-state change takes effect for new logins, while existing tokens expire within 30 minutes.
-- The pandas quality engine processed the 1M-row benchmark in 0.638 seconds at 193.6 MiB peak RSS; duplicate-row detection was the slowest check at 100K and 1M.
+- The pandas quality engine processed the 1M-row benchmark in 0.609 seconds at 193.6 MiB peak RSS; duplicate-row detection was the slowest check at 1M.
+- ADR-009 defers Polars/DuckDB: pandas completed the 1M-row benchmark in 0.609 seconds at 193.6 MiB peak RSS; candidate engines were not separately benchmarked.
 
 ## Open questions
 (none)

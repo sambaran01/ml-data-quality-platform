@@ -59,3 +59,9 @@
 - **Why this design:** Fresh processes make RSS comparable between sizes, and generating the frame before timing keeps storage and API costs out of the engine measurement.
 - **Key idea:** Throughput is `rows / elapsed_seconds`; peak RSS includes the resident input frame, and a separate diagnostic pass identifies the slowest individual check.
 - **Verify it yourself:** Run `python scripts/benchmark_quality.py`; the script prints the current machine's results as a Markdown table.
+
+## 6.6 Dataframe-engine decision
+- **What it does:** Records why the current implementation stays on pandas rather than adding Polars or DuckDB.
+- **Why this design:** The existing engine clears the measured one-million-row workload in 0.609 seconds and 193.6 MiB RSS, so another execution path has no demonstrated need yet.
+- **Key idea:** A baseline for one engine can establish whether current capacity is sufficient, but cannot prove how an unmeasured alternative compares.
+- **Verify it yourself:** Rerun `python scripts/benchmark_quality.py` on the target machine and compare its latency/RSS with ADR-009's baseline.
